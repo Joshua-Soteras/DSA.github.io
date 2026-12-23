@@ -7,14 +7,112 @@
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    /* Night mode of soteras.dev: the moonlit teal-slate sky, pale text, arcane blue, copper and gold. */
+    :root {
+      --background: #0a1216;
+      --foreground: #dce6ee;
+      --sky-top: #0d171c;
+      --sky-bottom: #142328;
+      --glow: #a8d0ff;
+      color-scheme: dark;
+    }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #060606; }
-    #root { display: flex; flex-direction: column; min-height: 100vh; }
+    html { background: var(--background); }
+    body {
+      min-height: 100vh;
+      color: var(--foreground);
+      font-family: 'Fira Code', ui-monospace, monospace;
+      font-variant-ligatures: none; /* show != and == as typed, not as ≠ */
+      -webkit-font-smoothing: antialiased;
+    }
+    /* ── The night sky, ported from soteras.dev (components/NightSky.tsx, ShootingStars.tsx) ── */
+    #sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    #sky > div, #sky .stars-fine { position: absolute; inset: 0; }
+    #sky .gradient { background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom)); }
+    #sky .stars-fine { background-image: url(assets/sky/stars.webp); background-size: 1024px 1024px; }
+    #sky .star { position: absolute; border-radius: 50%; background: #dfeaff; }
+    @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+    @keyframes twinkle-dim { 0%, 100% { opacity: 0.05; } 50% { opacity: 0.32; } }
+    #sky .twinkle { animation: twinkle var(--dur, 4s) ease-in-out var(--delay, 0s) infinite; }
+    #sky .twinkle-dim { opacity: 0.18; animation: twinkle-dim var(--dur, 7s) ease-in-out var(--delay, 0s) infinite; }
+    /* each cloud layer holds two copies of a seamless texture and slides by exactly one copy */
+    #sky .cloud-layer {
+      position: absolute; top: 0; bottom: 0; left: 0; right: auto; width: calc(2 * max(100vw, 1200px));
+      background-size: 50% 100%; background-repeat: repeat-x;
+      animation: cloud-drift var(--dur, 180s) steps(var(--steps, 3600)) infinite; will-change: transform;
+    }
+    @keyframes cloud-drift { to { transform: translate3d(-50%, 0, 0); } }
+    @keyframes shoot {
+      0%   { transform: rotate(var(--a)) translateX(0); opacity: 0; }
+      18%  { opacity: var(--peak, 0.6); }
+      100% { transform: rotate(var(--a)) translateX(var(--dist)); opacity: 0; }
+    }
+    #sky .shooting-star {
+      position: absolute; height: 1.5px; border-radius: 2px; transform-origin: left center;
+      background: linear-gradient(90deg, transparent, rgb(190 215 255 / 0.7) 75%, rgb(235 244 255 / 0.95));
+      filter: blur(0.4px); animation: shoot var(--dur, 1.4s) cubic-bezier(0.25, 0.1, 0.5, 1) forwards;
+    }
+    #sky .vignette { background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.4) 100%); }
+    @media (prefers-reduced-motion: reduce) {
+      #sky .cloud-layer, #sky .twinkle, #sky .twinkle-dim { animation: none; }
+    }
+    #root { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
+    ::selection { background: rgba(95, 152, 238, 0.45); }
+    h1 { font-family: 'Cinzel', serif !important; letter-spacing: 0.04em !important; font-weight: 700 !important; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+    a.home { color: #9fb2bf; text-decoration: none; transition: color .15s; }
+    a.home:hover { color: var(--glow); }
   </style>
 </head>
 <body>
+  <div id="sky" aria-hidden="true"></div>
   <div id="root"></div>
+
+  <script>
+    // The soteras.dev night sky: a moonlit gradient, a fine still star field with a few twinkling
+    // stars, three cloud banks drifting at different speeds, a rare faint shooting star, and a vignette.
+    (function () {
+      const sky = document.getElementById("sky");
+      const el = (cls, style) => { const d = document.createElement("div"); d.className = cls; if (style) d.style.cssText = style; sky.appendChild(d); return d; };
+      // the same seeded random numbers as the portfolio, so the stars sit in the same places
+      let a = 15;
+      const rand = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      el("gradient");
+      const stars = el("");
+      stars.appendChild(Object.assign(document.createElement("div"), { className: "stars-fine" }));
+      const dot = (cls, x, y, size, dur, delay) => {
+        const s = document.createElement("span");
+        s.className = "star " + cls;
+        s.style.cssText = `left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;width:${size}px;height:${size}px;--dur:${dur.toFixed(2)}s;--delay:${delay.toFixed(2)}s`;
+        stars.appendChild(s);
+      };
+      for (let i = 0; i < 32; i++) { const r = rand(); dot("twinkle", rand() * 100, rand() * 100, r < 0.1 ? 2.5 : r < 0.4 ? 1.6 : 1, 3 + rand() * 5, rand() * 6); }
+      for (let i = 0; i < 12; i++) dot("twinkle-dim", rand() * 100, rand() * 100, rand() < 0.25 ? 1.5 : 1, 5 + rand() * 6, rand() * 9);
+      [["veil", 260], ["bank", 170], ["puffs", 120]].forEach(([name, dur]) =>
+        el("cloud-layer", `background-image:url(assets/sky/cloud-${name}.webp);--dur:${dur}s;--steps:${dur * 20}`));
+      el("vignette");
+
+      // shooting stars: one every 14-30 s, far off and faint; none at all with reduced motion
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const shoot = () => {
+        const dir = Math.random() < 0.5 ? 1 : -1, tilt = 16 + Math.random() * 28, depth = Math.random();
+        const s = document.createElement("span");
+        s.className = "shooting-star";
+        const x = dir === 1 ? 4 + Math.random() * 56 : 40 + Math.random() * 56;
+        s.style.cssText = `left:${x}%;top:${3 + Math.random() * 40}%;width:${100 - depth * 45}px;` +
+          `--a:${dir === 1 ? tilt : 180 - tilt}deg;--dist:${260 + Math.random() * 170}px;` +
+          `--dur:${1.2 + depth * 0.8}s;--peak:${0.78 - depth * 0.3}`;
+        s.addEventListener("animationend", () => s.remove());
+        sky.insertBefore(s, sky.lastChild);
+        setTimeout(shoot, 14000 + Math.random() * 16000);
+      };
+      setTimeout(shoot, 6000 + Math.random() * 6000);
+    })();
+  </script>
 
   <script type="text/babel">
     const { useState, useCallback } = React;
@@ -44,28 +142,34 @@
         alignItems: "center",
         gap: 4,
         padding: "10px 20px",
-        background: "#060606",
-        borderBottom: "1px solid #1a1a1a",
+        background: "rgba(10, 18, 22, 0.78)",
+        backdropFilter: "blur(8px)",
+        WebkitBackdropFilter: "blur(8px)",
+        borderBottom: "1px solid #1f3540",
         overflowX: "auto",
         flexShrink: 0,
+        position: "sticky",
+        top: 0,
+        zIndex: 10,
       },
       wordmark: {
-        fontFamily: "'IBM Plex Mono', 'Fira Code', monospace",
-        fontSize: 12,
+        fontFamily: "'Cinzel', serif",
+        fontSize: 14,
         fontWeight: 700,
-        letterSpacing: "0.12em",
-        color: "#38bdf8",
+        letterSpacing: "0.16em",
+        color: "#a8d0ff",
+        textShadow: "0 0 10px rgba(95,152,238,0.6)",
         marginRight: 16,
         whiteSpace: "nowrap",
       },
       tab: (active) => ({
-        fontFamily: "'IBM Plex Mono', 'Fira Code', monospace",
+        fontFamily: "'Fira Code', ui-monospace, monospace",
         fontSize: 12,
         padding: "5px 14px",
         borderRadius: 6,
-        border: `1px solid ${active ? "#1e4060" : "#1a1a1a"}`,
-        background: active ? "#0c1f33" : "transparent",
-        color: active ? "#38bdf8" : "#4a5568",
+        border: `1px solid ${active ? "#2c4f7a" : "#1f3540"}`,
+        background: active ? "#13243a" : "transparent",
+        color: active ? "#5f98ee" : "#6f8697",
         cursor: "pointer",
         whiteSpace: "nowrap",
         display: "flex",
@@ -77,8 +181,8 @@
         fontSize: 10,
         padding: "1px 6px",
         borderRadius: 99,
-        background: active ? "#1e4060" : "#111",
-        color: active ? "#7dd3fc" : "#374151",
+        background: active ? "#2c4f7a" : "#0f1c22",
+        color: active ? "#a8d0ff" : "#6f8697",
       }),
     };
 
@@ -92,6 +196,7 @@
               <span style={NAV_STYLE.tag(active === t.id)}>{t.tag}</span>
             </button>
           ))}
+          <a className="home" href="https://soteras.dev/" style={{ marginLeft: "auto", paddingLeft: 16, fontSize: 12, whiteSpace: "nowrap" }}>soteras.dev ↗</a>
         </nav>
       );
     }
@@ -113,12 +218,13 @@
     // ─────────────────────────────────────────────────────────────────────────────
 
     const UF_COLORS = {
-      teal:  { bg: "#e1f5ee", border: "#0f6e56", text: "#085041" },
-      blue:  { bg: "#e6f1fb", border: "#185fa5", text: "#0c447c" },
-      amber: { bg: "#faeeda", border: "#ba7517", text: "#633806" },
-      gray:  { bg: "#f1efe8", border: "#5f5e5a", text: "#444441" },
-      red:   { bg: "#fcebeb", border: "#a32d2d", text: "#791f1f" },
-      green: { bg: "#eaf3de", border: "#3b6d11", text: "#27500a" },
+      // night palette: dark tinted disc, bright rim, pale label (teal = root, amber = active)
+      teal:  { bg: "#11261f", border: "#7fd6b0", text: "#bff0da" },
+      blue:  { bg: "#13243a", border: "#5f98ee", text: "#cfe2ff" },
+      amber: { bg: "#2a1b0e", border: "#d08a43", text: "#f3cf9f" },
+      gray:  { bg: "#141f25", border: "#6f8697", text: "#c0ced8" },
+      red:   { bg: "#2a1215", border: "#e8707a", text: "#f6c2c6" },
+      green: { bg: "#11261f", border: "#7fd6b0", text: "#bff0da" },
     };
 
     const UF_R = 22;
@@ -127,7 +233,7 @@
       const c = UF_COLORS[color];
       return (
         <g>
-          <circle cx={x} cy={y} r={r} fill={c.bg} stroke={c.border} strokeWidth="1.5" />
+          <circle cx={x} cy={y} r={r} fill={c.bg} stroke={c.border} strokeWidth="1.75" style={{ filter: `drop-shadow(0 0 5px ${c.border}66)` }} />
           <text x={x} y={y} textAnchor="middle" dominantBaseline="central"
             fontSize="15" fontWeight="500" fontFamily="inherit" fill={c.text}>
             {label}
@@ -149,7 +255,7 @@
       );
     }
 
-    function UFLabel({ x, y, children, color = "#6b7280", size = 11, anchor = "middle" }) {
+    function UFLabel({ x, y, children, color = "#9fb2bf", size = 11, anchor = "middle" }) {
       return (
         <text x={x} y={y} textAnchor={anchor} fontSize={size}
           fontFamily="inherit" fill={color}>{children}</text>
@@ -170,99 +276,101 @@
 
     const UF = {
       wrapper: {
-        fontFamily: "'IBM Plex Mono', 'Fira Code', 'Courier New', monospace",
-        background: "#0a0a0f",
-        color: "#e2e8f0",
+        fontFamily: "'Fira Code', ui-monospace, monospace",
+        background: "transparent",
+        color: "#dce6ee",
         minHeight: "100vh",
         padding: "2rem 1rem",
       },
       container: { maxWidth: 860, margin: "0 auto" },
-      header: { marginBottom: "2.5rem", borderBottom: "1px solid #1e2d45", paddingBottom: "1.5rem" },
+      header: { marginBottom: "2.5rem", borderBottom: "1px solid #1f3540", paddingBottom: "1.5rem" },
       tag: {
         display: "inline-block", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em",
-        color: "#38bdf8", background: "#0c2340", border: "1px solid #1e4060",
+        color: "#5f98ee", background: "#13243a", border: "1px solid #2c4f7a",
         borderRadius: 4, padding: "3px 10px", marginBottom: 12,
       },
-      h1: { fontSize: "clamp(1.4rem,4vw,2rem)", fontWeight: 700, color: "#f0f6ff", margin: "0 0 8px" },
-      subtitle: { fontSize: 13, color: "#64748b", margin: 0, lineHeight: 1.6 },
+      h1: { fontSize: "clamp(1.4rem,4vw,2rem)", fontWeight: 700, color: "#f2f6fa", margin: "0 0 8px" },
+      subtitle: { fontSize: 13, color: "#9fb2bf", margin: 0, lineHeight: 1.6 },
       section: { marginBottom: "2.5rem" },
       sectionHead: {
         display: "flex", alignItems: "center", gap: 10,
         marginBottom: 16, fontSize: 12, fontWeight: 700,
-        letterSpacing: "0.08em", color: "#38bdf8", textTransform: "uppercase",
+        letterSpacing: "0.08em", color: "#5f98ee", textTransform: "uppercase",
       },
-      sectionLine: { flex: 1, height: 1, background: "#1e2d45" },
+      sectionLine: { flex: 1, height: 1, background: "#1f3540" },
       card: {
-        background: "#0f172a", border: "1px solid #1e2d45",
+        background: "#0f1c22", border: "1px solid #1f3540",
         borderRadius: 12, overflow: "hidden",
       },
       stepNav: {
         display: "flex", alignItems: "center", gap: 12,
-        padding: "12px 20px", borderTop: "1px solid #1e2d45",
+        padding: "12px 20px", borderTop: "1px solid #1f3540",
       },
       btn: {
-        background: "transparent", border: "1px solid #1e4060",
-        borderRadius: 6, color: "#38bdf8", fontSize: 12,
+        background: "transparent", border: "1px solid #2c4f7a",
+        borderRadius: 6, color: "#5f98ee", fontSize: 12,
         fontFamily: "inherit", padding: "6px 14px",
         cursor: "pointer", transition: "all .15s",
       },
       btnDisabled: { opacity: 0.3, cursor: "not-allowed" },
       badge: {
-        fontSize: 11, color: "#64748b",
-        background: "#0a0a0f", border: "1px solid #1e2d45",
+        fontSize: 11, color: "#9fb2bf",
+        background: "#0a1519", border: "1px solid #1f3540",
         borderRadius: 99, padding: "3px 12px",
       },
       stepTitle: {
         padding: "14px 20px 10px",
         fontSize: 12, fontWeight: 700, letterSpacing: "0.06em",
-        color: "#94a3b8", borderBottom: "1px solid #1e2d45",
+        color: "#c0ced8", borderBottom: "1px solid #1f3540",
       },
       desc: {
         padding: "14px 20px", fontSize: 13, lineHeight: 1.8,
-        color: "#94a3b8", borderTop: "1px solid #1e2d45",
+        color: "#c0ced8", borderTop: "1px solid #1f3540",
       },
       code: {
         fontFamily: "inherit", fontSize: 12,
-        background: "#0a0a0f", border: "1px solid #1e2d45",
-        borderRadius: 4, padding: "2px 6px", color: "#7dd3fc",
+        background: "#0a1519", border: "1px solid #1f3540",
+        borderRadius: 4, padding: "2px 6px", color: "#a8d0ff",
       },
       codeBlock: {
         margin: "0", padding: "16px 20px",
-        background: "#060a12", fontSize: 12, lineHeight: 2,
+        background: "#0a1519", fontSize: 12, lineHeight: 2,
         overflowX: "auto", fontFamily: "inherit",
       },
-      hlLine: { background: "#1a2a0a", color: "#86efac", display: "block", margin: "0 -20px", padding: "0 20px" },
-      normLine: { color: "#4a5568", display: "block" },
-      progress: { flex: 1, height: 2, background: "#1e2d45", borderRadius: 2, overflow: "hidden" },
-      progressFill: { height: "100%", background: "#38bdf8", borderRadius: 2, transition: "width .35s" },
+      hlLine: { background: "#11261f", color: "#7fd6b0", display: "block", margin: "0 -20px", padding: "0 20px" },
+      normLine: { color: "#6f8697", display: "block" },
+      progress: { flex: 1, height: 2, background: "#1f3540", borderRadius: 2, overflow: "hidden" },
+      progressFill: { height: "100%", background: "#5f98ee", borderRadius: 2, transition: "width .35s" },
       ufGrid: { display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8, padding: "14px 20px" },
       ufCell: (isRoot, isActive) => ({
         borderRadius: 8, padding: "8px 6px", textAlign: "center",
-        border: `1px solid ${isRoot ? "#0f6e56" : isActive ? "#ba7517" : "#1e2d45"}`,
-        background: isRoot ? "#04342c" : isActive ? "#412402" : "#0a0a0f",
+        border: `1px solid ${isRoot ? "#2f6b55" : isActive ? "#a5672c" : "#1f3540"}`,
+        background: isRoot ? "#11261f" : isActive ? "#2a1b0e" : "#0a1519",
         fontFamily: "inherit", fontSize: 12, transition: "all .4s",
       }),
       ufCellLabel: (isRoot, isActive) => ({
         fontSize: 11, marginBottom: 3, opacity: 0.6,
-        color: isRoot ? "#5dcaa5" : isActive ? "#ef9f27" : "#64748b",
+        color: isRoot ? "#7fd6b0" : isActive ? "#d08a43" : "#9fb2bf",
       }),
       ufCellVal: (isRoot, isActive) => ({
-        fontWeight: 700, color: isRoot ? "#9fe1cb" : isActive ? "#fac775" : "#94a3b8",
+        fontWeight: 700, color: isRoot ? "#7fd6b0" : isActive ? "#d08a43" : "#c0ced8",
       }),
       traceBox: {
         margin: "0 20px 14px", padding: "10px 14px",
-        background: "#060a12", border: "1px solid #1e2d45",
+        background: "#0a1519", border: "1px solid #1f3540",
         borderRadius: 8, fontSize: 12, lineHeight: 1.9,
-        color: "#94a3b8", fontFamily: "inherit", minHeight: 52,
+        color: "#c0ced8", fontFamily: "inherit", minHeight: 52,
       },
     };
 
+    // Laid out for the half-width column it sits in, so labels stay readable.
     const UF_ALGO_NODES = [
-      { id: 1, x: 340, y: 50 },
-      { id: 2, x: 130, y: 200 },
-      { id: 3, x: 550, y: 200 },
-      { id: 4, x: 340, y: 340 },
+      { id: 1, x: 200, y: 45 },
+      { id: 2, x: 62,  y: 165 },
+      { id: 3, x: 338, y: 165 },
+      { id: 4, x: 200, y: 285 },
     ];
+    const UF_ALGO_CENTER = { x: 200, y: 165 };
     const UF_ALGO_EDGES = [[1, 2], [1, 3], [3, 4], [2, 4]];
 
     const UF_ALGO_STEPS = [
@@ -348,34 +456,33 @@
 
     function AlgoGraph({ step }) {
       return (
-        <svg width="100%" viewBox="0 0 680 390" style={{ display: "block" }}>
+        <svg width="100%" viewBox="0 0 400 330" style={{ display: "block", maxWidth: 460, margin: "0 auto" }}>
           <UFSvgDefs />
           {UF_ALGO_EDGES.map((e, i) => {
-            const shown = step.shown.includes(i);
-            const st = step.eState[i];
-            if (!shown) return (
-              <line key={i}
-                x1={ufNpos(e[0]).x} y1={ufNpos(e[0]).y}
-                x2={ufNpos(e[1]).x} y2={ufNpos(e[1]).y}
-                stroke="#1e2d45" strokeWidth="1.5" opacity="0.4" />
-            );
-            const col = st === "redundant" ? "#ef4444" : "#10b981";
             const n1 = ufNpos(e[0]), n2 = ufNpos(e[1]);
             const dx = n2.x - n1.x, dy = n2.y - n1.y;
             const L = Math.hypot(dx, dy), p = UF_R + 4;
+            const x1 = (n1.x + p * dx / L).toFixed(1), y1 = (n1.y + p * dy / L).toFixed(1);
+            const x2 = (n2.x - p * dx / L).toFixed(1), y2 = (n2.y - p * dy / L).toFixed(1);
+            if (!step.shown.includes(i)) return (
+              <line key={i} x1={x1} y1={y1} x2={x2} y2={y2}
+                stroke="#1f3540" strokeWidth="1.5" strokeDasharray="2 5" />
+            );
+            const st = step.eState[i];
+            const col = st === "redundant" ? "#e8707a" : "#7fd6b0";
+            // put the label beside the edge, on the side facing away from the middle of the graph
+            const mx = (n1.x + n2.x) / 2, my = (n1.y + n2.y) / 2;
+            let nx = -dy / L, ny = dx / L;
+            if (nx * (mx - UF_ALGO_CENTER.x) + ny * (my - UF_ALGO_CENTER.y) < 0) { nx = -nx; ny = -ny; }
             return (
               <g key={i}>
-                <line
-                  x1={(n1.x + p * dx / L).toFixed(1)} y1={(n1.y + p * dy / L).toFixed(1)}
-                  x2={(n2.x - p * dx / L).toFixed(1)} y2={(n2.y - p * dy / L).toFixed(1)}
-                  stroke={col} strokeWidth={st === "redundant" ? 3 : 2.5}
-                  strokeDasharray={st === "redundant" ? "6 3" : ""}
+                <line x1={x1} y1={y1} x2={x2} y2={y2}
+                  stroke={col} strokeWidth={st === "redundant" ? 2.5 : 2}
+                  strokeDasharray={st === "redundant" ? "6 4" : ""}
                   markerEnd="url(#uf-mk)" />
-                <text
-                  x={(n1.x + n2.x) / 2 - (n2.y - n1.y) / L * 18}
-                  y={(n1.y + n2.y) / 2 + (n2.x - n1.x) / L * 18}
+                <text x={mx + nx * 26} y={my + ny * 26}
                   textAnchor="middle" dominantBaseline="central"
-                  fontSize="11" fontFamily="inherit" fill={col}>
+                  fontSize="12" fontFamily="inherit" fill={col}>
                   [{e[0]},{e[1]}]
                 </text>
               </g>
@@ -400,13 +507,13 @@
           </div>
           <div style={UF.card}>
             <div style={UF.stepTitle}>{step.label}</div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0 }}>
-              <div style={{ borderRight: "1px solid #1e2d45" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 0 }}>
+              <div style={{ borderRight: "1px solid #1f3540", padding: "10px 6px", display: "flex", alignItems: "center" }}>
                 <AlgoGraph step={step} />
               </div>
               <div style={{ padding: "14px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
                 <div>
-                  <div style={{ fontSize: 11, color: "#38bdf8", fontWeight: 700, letterSpacing: "0.08em", marginBottom: 8 }}>PARENT[ ] ARRAY</div>
+                  <div style={{ fontSize: 11, color: "#5f98ee", fontWeight: 700, letterSpacing: "0.08em", marginBottom: 8 }}>PARENT[ ] ARRAY</div>
                   <div style={UF.ufGrid}>
                     {[1, 2, 3, 4].map(i => {
                       const isRoot = step.parent[i] === i;
@@ -424,16 +531,16 @@
                   </div>
                 </div>
                 <div>
-                  <div style={{ fontSize: 11, color: "#38bdf8", fontWeight: 700, letterSpacing: "0.08em", marginBottom: 8 }}>FIND( ) TRACE</div>
+                  <div style={{ fontSize: 11, color: "#5f98ee", fontWeight: 700, letterSpacing: "0.08em", marginBottom: 8 }}>FIND( ) TRACE</div>
                   <div style={UF.traceBox}>
                     {step.trace.split("\n").map((l, i) => (
-                      <div key={i} style={{ color: l.includes("SAME") || l.includes("cycle") ? "#f87171" : "#64748b" }}>{l}</div>
+                      <div key={i} style={{ color: l.includes("SAME") || l.includes("cycle found") ? "#e8707a" : "#9fb2bf" }}>{l}</div>
                     ))}
                   </div>
                 </div>
               </div>
             </div>
-            <div style={{ borderTop: "1px solid #1e2d45" }}>
+            <div style={{ borderTop: "1px solid #1f3540" }}>
               <pre style={UF.codeBlock}>
                 {UF_CODE_LINES.map((line, i) => (
                   <span key={i} style={step.cHl.includes(i) ? UF.hlLine : UF.normLine}>
@@ -464,22 +571,24 @@
       );
     }
 
+    // Rule for these drawings: a label never sits on an arrow's path or a node; it goes above, below,
+    // or beside the thing it names.
     function UF_Eli5Step1() {
       return (
-        <svg width="100%" viewBox="0 0 680 290" style={{ display: "block" }}>
+        <svg width="100%" viewBox="0 0 680 300" style={{ display: "block" }}>
           <UFSvgDefs />
-          <UFNode x={340} y={60} label={1} color="teal" />
-          <UFLabel x={340} y={94} color="#5dcaa5" size={11}>★  root — boss of everyone  (parent[1] = 1)</UFLabel>
+          <UFLabel x={340} y={28} color="#7fd6b0" size={11}>★  root — boss of everyone  (parent[1] = 1)</UFLabel>
+          <UFNode x={340} y={74} label={1} color="teal" />
           <UFNode x={130} y={210} label={2} color="blue" />
-          <UFLabel x={130} y={246} color="#64748b" size={11}>parent[2] = 1</UFLabel>
           <UFNode x={340} y={210} label={3} color="blue" />
-          <UFLabel x={340} y={246} color="#64748b" size={11}>parent[3] = 1</UFLabel>
           <UFNode x={550} y={210} label={4} color="blue" />
-          <UFLabel x={550} y={246} color="#64748b" size={11}>parent[4] = 1</UFLabel>
-          <UFArrow x1={130} y1={210} x2={340} y2={60} color="#185fa5" />
-          <UFArrow x1={340} y1={210} x2={340} y2={60} color="#185fa5" />
-          <UFArrow x1={550} y1={210} x2={340} y2={60} color="#185fa5" />
-          <UFLabel x={340} y={275} color="#334155" size={11}>every node stores one number: "my boss is ___"</UFLabel>
+          <UFArrow x1={130} y1={210} x2={340} y2={74} color="#5f98ee" />
+          <UFArrow x1={340} y1={210} x2={340} y2={74} color="#5f98ee" />
+          <UFArrow x1={550} y1={210} x2={340} y2={74} color="#5f98ee" />
+          <UFLabel x={130} y={252} color="#c0ced8" size={11}>parent[2] = 1</UFLabel>
+          <UFLabel x={340} y={252} color="#c0ced8" size={11}>parent[3] = 1</UFLabel>
+          <UFLabel x={550} y={252} color="#c0ced8" size={11}>parent[4] = 1</UFLabel>
+          <UFLabel x={340} y={286} color="#9fb2bf" size={11}>every node stores one number: "my boss is ___"</UFLabel>
         </svg>
       );
     }
@@ -489,17 +598,17 @@
         <svg width="100%" viewBox="0 0 680 440" style={{ display: "block" }}>
           <UFSvgDefs />
           <UFNode x={340} y={50} label={1} color="teal" />
-          <UFLabel x={340} y={84} color="#5dcaa5" size={10}>ROOT</UFLabel>
+          <UFLabel x={302} y={54} color="#7fd6b0" size={11} anchor="end">ROOT</UFLabel>
           <UFNode x={340} y={165} label={2} color="blue" />
           <UFNode x={340} y={280} label={3} color="blue" />
           <UFNode x={340} y={395} label={4} color="amber" />
-          <UFArrow x1={340} y1={395} x2={340} y2={280} color="#b45309" sw={2.5} />
-          <UFArrow x1={340} y1={280} x2={340} y2={165} color="#b45309" sw={2.5} />
-          <UFArrow x1={340} y1={165} x2={340} y2={50}  color="#b45309" sw={2.5} />
-          <UFLabel x={480} y={395} color="#ef9f27" size={12} anchor="start">← start: find(4)</UFLabel>
-          <UFLabel x={480} y={330} color="#ef9f27" size={11} anchor="start">step 1: 4 → 3</UFLabel>
-          <UFLabel x={480} y={215} color="#ef9f27" size={11} anchor="start">step 2: 3 → 2</UFLabel>
-          <UFLabel x={480} y={100} color="#86efac" size={11} anchor="start">step 3: 2 → 1  ✓ root!</UFLabel>
+          <UFArrow x1={340} y1={395} x2={340} y2={280} color="#d08a43" sw={2.5} />
+          <UFArrow x1={340} y1={280} x2={340} y2={165} color="#d08a43" sw={2.5} />
+          <UFArrow x1={340} y1={165} x2={340} y2={50}  color="#d08a43" sw={2.5} />
+          <UFLabel x={378} y={399} color="#d08a43" size={12} anchor="start">← start: find(4)</UFLabel>
+          <UFLabel x={378} y={341} color="#d08a43" size={11} anchor="start">step 1: 4 → 3</UFLabel>
+          <UFLabel x={378} y={226} color="#d08a43" size={11} anchor="start">step 2: 3 → 2</UFLabel>
+          <UFLabel x={378} y={111} color="#7fd6b0" size={11} anchor="start">step 3: 2 → 1  ✓ root!</UFLabel>
         </svg>
       );
     }
@@ -509,51 +618,56 @@
         <svg width="100%" viewBox="0 0 680 545" style={{ display: "block" }}>
           <UFSvgDefs />
           <UFNode x={340} y={45}  label={1} color="teal" />
-          <UFLabel x={340} y={78} color="#5dcaa5" size={10}>root</UFLabel>
+          <UFLabel x={302} y={49} color="#7fd6b0" size={11} anchor="end">root</UFLabel>
           <UFNode x={340} y={135} label={2} color="blue" />
           <UFNode x={340} y={225} label={3} color="blue" />
           <UFNode x={340} y={315} label={4} color="blue" />
           <UFNode x={340} y={405} label={5} color="blue" />
           <UFNode x={340} y={495} label={6} color="amber" />
-          <UFArrow x1={340} y1={495} x2={340} y2={405} color="#4a5568" sw={2} />
-          <UFArrow x1={340} y1={405} x2={340} y2={315} color="#4a5568" sw={2} />
-          <UFArrow x1={340} y1={315} x2={340} y2={225} color="#4a5568" sw={2} />
-          <UFArrow x1={340} y1={225} x2={340} y2={135} color="#4a5568" sw={2} />
-          <UFArrow x1={340} y1={135} x2={340} y2={45}  color="#4a5568" sw={2} />
-          <UFLabel x={490} y={495} color="#ef9f27" size={11} anchor="start">find(6) starts here</UFLabel>
-          <UFLabel x={490} y={310} color="#f87171" size={11} anchor="start">6 hops every time!</UFLabel>
-          <UFLabel x={490} y={328} color="#f87171" size={11} anchor="start">visits all 6 nodes</UFLabel>
-          <UFLabel x={490} y={346} color="#f87171" size={11} anchor="start">on every call</UFLabel>
+          <UFArrow x1={340} y1={495} x2={340} y2={405} color="#6f8697" sw={2} />
+          <UFArrow x1={340} y1={405} x2={340} y2={315} color="#6f8697" sw={2} />
+          <UFArrow x1={340} y1={315} x2={340} y2={225} color="#6f8697" sw={2} />
+          <UFArrow x1={340} y1={225} x2={340} y2={135} color="#6f8697" sw={2} />
+          <UFArrow x1={340} y1={135} x2={340} y2={45}  color="#6f8697" sw={2} />
+          <UFLabel x={378} y={499} color="#d08a43" size={11} anchor="start">← find(6) starts here</UFLabel>
+          <UFLabel x={420} y={256} color="#e8707a" size={11} anchor="start">5 hops every time!</UFLabel>
+          <UFLabel x={420} y={274} color="#e8707a" size={11} anchor="start">visits all 6 nodes</UFLabel>
+          <UFLabel x={420} y={292} color="#e8707a" size={11} anchor="start">on every call</UFLabel>
         </svg>
       );
     }
 
     function UF_Eli5Step4() {
       return (
-        <svg width="100%" viewBox="0 0 680 300" style={{ display: "block" }}>
+        <svg width="100%" viewBox="0 0 680 305" style={{ display: "block" }}>
           <UFSvgDefs />
-          <UFLabel x={145} y={22} color="#64748b" size={12}>BEFORE  find(4)</UFLabel>
-          <UFNode x={145} y={60}  label={1} color="teal" />
-          <UFNode x={145} y={155} label={2} color="blue" />
-          <UFNode x={145} y={250} label={3} color="blue" />
-          <UFArrow x1={145} y1={250} x2={145} y2={155} color="#1e4060" sw={1.5} />
-          <UFArrow x1={145} y1={155} x2={145} y2={60}  color="#1e4060" sw={1.5} />
-          <text x={145} y={295} textAnchor="middle" fontSize={11} fontFamily="inherit" fill="#64748b">parent[3]=2</text>
-          <text x={330} y={145} textAnchor="middle" fontSize={11} fontFamily="inherit" fill="#64748b">while climbing,</text>
-          <text x={330} y={163} textAnchor="middle" fontSize={11} fontFamily="inherit" fill="#64748b">rewire each node</text>
-          <text x={330} y={181} textAnchor="middle" fontSize={12} fontFamily="inherit" fill="#ef9f27">to point DIRECTLY</text>
-          <text x={330} y={199} textAnchor="middle" fontSize={12} fontFamily="inherit" fill="#ef9f27">to the root</text>
-          <line x1="388" y1="215" x2="428" y2="215" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#uf-mk)" />
-          <UFLabel x={540} y={22} color="#86efac" size={12}>AFTER  find(4)</UFLabel>
+          <UFLabel x={150} y={22} color="#c0ced8" size={12}>BEFORE  find(4)</UFLabel>
+          <UFNode x={150} y={60}  label={1} color="teal" />
+          <UFNode x={150} y={130} label={2} color="blue" />
+          <UFNode x={150} y={200} label={3} color="blue" />
+          <UFNode x={150} y={270} label={4} color="amber" />
+          <UFArrow x1={150} y1={270} x2={150} y2={200} color="#5f98ee" sw={1.5} />
+          <UFArrow x1={150} y1={200} x2={150} y2={130} color="#5f98ee" sw={1.5} />
+          <UFArrow x1={150} y1={130} x2={150} y2={60}  color="#5f98ee" sw={1.5} />
+          <UFLabel x={114} y={64}  color="#7fd6b0" size={11} anchor="end">root</UFLabel>
+          <UFLabel x={114} y={134} color="#9fb2bf" size={11} anchor="end">parent[2]=1</UFLabel>
+          <UFLabel x={114} y={204} color="#9fb2bf" size={11} anchor="end">parent[3]=2</UFLabel>
+          <UFLabel x={114} y={274} color="#9fb2bf" size={11} anchor="end">parent[4]=3</UFLabel>
+          <UFLabel x={325} y={132} color="#c0ced8" size={11}>while climbing,</UFLabel>
+          <UFLabel x={325} y={150} color="#c0ced8" size={11}>rewire each node</UFLabel>
+          <UFLabel x={325} y={170} color="#d08a43" size={12}>to point DIRECTLY</UFLabel>
+          <UFLabel x={325} y={188} color="#d08a43" size={12}>to the root</UFLabel>
+          <line x1="295" y1="212" x2="355" y2="212" stroke="#9fb2bf" strokeWidth="1.5" markerEnd="url(#uf-mk)" />
+          <UFLabel x={540} y={22} color="#7fd6b0" size={12}>AFTER  find(4)</UFLabel>
           <UFNode x={540} y={60}  label={1} color="teal" />
-          <UFNode x={430} y={210} label={2} color="blue" />
-          <UFNode x={540} y={210} label={3} color="blue" />
-          <UFNode x={650} y={210} label={4} color="amber" />
-          <UFArrow x1={430} y1={210} x2={540} y2={60} color="#185fa5" sw={1.5} />
-          <UFArrow x1={540} y1={210} x2={540} y2={60} color="#185fa5" sw={1.5} />
-          <UFArrow x1={650} y1={210} x2={540} y2={60} color="#185fa5" sw={1.5} />
-          <UFLabel x={540} y={255} color="#86efac" size={11}>all directly on root!</UFLabel>
-          <UFLabel x={540} y={272} color="#86efac" size={11}>next find(4) = 1 hop</UFLabel>
+          <UFNode x={440} y={200} label={2} color="blue" />
+          <UFNode x={540} y={200} label={3} color="blue" />
+          <UFNode x={640} y={200} label={4} color="amber" />
+          <UFArrow x1={440} y1={200} x2={540} y2={60} color="#5f98ee" sw={1.5} />
+          <UFArrow x1={540} y1={200} x2={540} y2={60} color="#5f98ee" sw={1.5} />
+          <UFArrow x1={640} y1={200} x2={540} y2={60} color="#5f98ee" sw={1.5} />
+          <UFLabel x={540} y={252} color="#7fd6b0" size={11}>all directly on root!</UFLabel>
+          <UFLabel x={540} y={270} color="#7fd6b0" size={11}>next find(4) = 1 hop</UFLabel>
         </svg>
       );
     }
@@ -562,35 +676,35 @@
       return (
         <svg width="100%" viewBox="0 0 680 460" style={{ display: "block" }}>
           <UFSvgDefs />
-          <UFLabel x={175} y={22} color="#38bdf8" size={12}>Group A</UFLabel>
-          <UFNode x={175} y={65} label={1} color="teal" />
-          <UFNode x={85}  y={175} label={2} color="blue" />
-          <UFNode x={265} y={175} label={3} color="blue" />
-          <UFArrow x1={85}  y1={175} x2={175} y2={65} color="#185fa5" sw={1.5} />
-          <UFArrow x1={265} y1={175} x2={175} y2={65} color="#185fa5" sw={1.5} />
-          <UFLabel x={505} y={22} color="#64748b" size={12}>Group B</UFLabel>
-          <UFNode x={505} y={65} label={4} color="gray" />
-          <UFNode x={415} y={175} label={5} color="gray" />
-          <UFNode x={595} y={175} label={6} color="gray" />
-          <UFArrow x1={415} y1={175} x2={505} y2={65} color="#4a5568" sw={1.5} />
-          <UFArrow x1={595} y1={175} x2={505} y2={65} color="#4a5568" sw={1.5} />
-          <rect x={270} y={95} width={140} height={80} rx="8" fill="#1a2a0a" stroke="#3b6d11" strokeWidth="1" />
-          <text x={340} y={120} textAnchor="middle" fontSize={12} fontFamily="inherit" fill="#ef9f27" fontWeight="700">union(3, 5):</text>
-          <text x={340} y={139} textAnchor="middle" fontSize={11} fontFamily="inherit" fill="#86efac">find(3)=1, find(5)=4</text>
-          <text x={340} y={157} textAnchor="middle" fontSize={11} fontFamily="inherit" fill="#86efac">set parent[4] = 1</text>
-          <line x1="340" y1="178" x2="340" y2="218" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#uf-mk)" />
-          <UFLabel x={340} y={255} color="#86efac" size={13}>One group now!</UFLabel>
+          <UFLabel x={150} y={22} color="#5f98ee" size={12}>Group A</UFLabel>
+          <UFNode x={150} y={65} label={1} color="teal" />
+          <UFNode x={70}  y={175} label={2} color="blue" />
+          <UFNode x={230} y={175} label={3} color="blue" />
+          <UFArrow x1={70}  y1={175} x2={150} y2={65} color="#5f98ee" sw={1.5} />
+          <UFArrow x1={230} y1={175} x2={150} y2={65} color="#5f98ee" sw={1.5} />
+          <UFLabel x={530} y={22} color="#9fb2bf" size={12}>Group B</UFLabel>
+          <UFNode x={530} y={65} label={4} color="gray" />
+          <UFNode x={450} y={175} label={5} color="gray" />
+          <UFNode x={610} y={175} label={6} color="gray" />
+          <UFArrow x1={450} y1={175} x2={530} y2={65} color="#6f8697" sw={1.5} />
+          <UFArrow x1={610} y1={175} x2={530} y2={65} color="#6f8697" sw={1.5} />
+          <rect x={268} y={92} width={144} height={80} rx="8" fill="#11261f" stroke="#2f6b55" strokeWidth="1" />
+          <text x={340} y={117} textAnchor="middle" fontSize={12} fontFamily="inherit" fill="#d08a43" fontWeight="700">union(3, 5):</text>
+          <text x={340} y={137} textAnchor="middle" fontSize={11} fontFamily="inherit" fill="#7fd6b0">find(3)=1, find(5)=4</text>
+          <text x={340} y={156} textAnchor="middle" fontSize={11} fontFamily="inherit" fill="#7fd6b0">set parent[4] = 1</text>
+          <line x1="340" y1="182" x2="340" y2="222" stroke="#9fb2bf" strokeWidth="1.5" markerEnd="url(#uf-mk)" />
+          <UFLabel x={340} y={252} color="#7fd6b0" size={13}>One group now!</UFLabel>
           <UFNode x={340} y={305} label={1} color="teal" />
           <UFNode x={150} y={415} label={2} color="blue" />
-          <UFNode x={240} y={415} label={3} color="blue" />
+          <UFNode x={245} y={415} label={3} color="blue" />
           <UFNode x={340} y={415} label={4} color="blue" />
-          <UFNode x={440} y={415} label={5} color="blue" />
+          <UFNode x={435} y={415} label={5} color="blue" />
           <UFNode x={530} y={415} label={6} color="blue" />
-          <UFArrow x1={150} y1={415} x2={340} y2={305} color="#185fa5" sw={1.5} />
-          <UFArrow x1={240} y1={415} x2={340} y2={305} color="#185fa5" sw={1.5} />
-          <UFArrow x1={340} y1={415} x2={340} y2={305} color="#185fa5" sw={1.5} />
-          <UFArrow x1={440} y1={415} x2={340} y2={305} color="#185fa5" sw={1.5} />
-          <UFArrow x1={530} y1={415} x2={340} y2={305} color="#185fa5" sw={1.5} />
+          <UFArrow x1={150} y1={415} x2={340} y2={305} color="#5f98ee" sw={1.5} />
+          <UFArrow x1={245} y1={415} x2={340} y2={305} color="#5f98ee" sw={1.5} />
+          <UFArrow x1={340} y1={415} x2={340} y2={305} color="#5f98ee" sw={1.5} />
+          <UFArrow x1={435} y1={415} x2={340} y2={305} color="#5f98ee" sw={1.5} />
+          <UFArrow x1={530} y1={415} x2={340} y2={305} color="#5f98ee" sw={1.5} />
         </svg>
       );
     }
@@ -599,7 +713,7 @@
       {
         title: "1.  What is a parent pointer?  (think: who is my direct boss?)",
         svg: <UF_Eli5Step1 />,
-        desc: <span>Every <strong style={{ color: "#86efac" }}>node</strong> is a person, and every person has a <strong style={{ color: "#86efac" }}>parent</strong> (their boss). The root is the CEO — it points to <em>itself</em>: <code style={UF.code}>parent[1] = 1</code>. That single <code style={UF.code}>parent[]</code> array is the entire data structure.</span>,
+        desc: <span>Every <strong style={{ color: "#7fd6b0" }}>node</strong> is a person, and every person has a <strong style={{ color: "#7fd6b0" }}>parent</strong> (their boss). The root is the CEO — it points to <em>itself</em>: <code style={UF.code}>parent[1] = 1</code>. That single <code style={UF.code}>parent[]</code> array is the entire data structure.</span>,
       },
       {
         title: "2.  find() — climbing up to find the ultimate boss",
@@ -609,17 +723,17 @@
       {
         title: "3.  The problem — deep chains are slow every single time",
         svg: <UF_Eli5Step3 />,
-        desc: <span>After many unions, nodes can form a tall chain. Every <code style={UF.code}>find()</code> climbs all the way up — that is O(n) work per call. For 10,000 nodes, called thousands of times, this is very slow. <strong style={{ color: "#ef9f27" }}>Path compression</strong> fixes this entirely.</span>,
+        desc: <span>After many unions, nodes can form a tall chain. Every <code style={UF.code}>find()</code> climbs all the way up — that is O(n) work per call. For 10,000 nodes, called thousands of times, this is very slow. <strong style={{ color: "#d08a43" }}>Path compression</strong> fixes this entirely.</span>,
       },
       {
         title: "4.  Path compression — the shortcut trick",
         svg: <UF_Eli5Step4 />,
-        desc: <span>While <code style={UF.code}>find(4)</code> climbs up, it <strong style={{ color: "#86efac" }}>rewires every node it passed through</strong> to point straight at the root. The tree gets completely flat. That is what "flatten" means — skip all the middlemen. Next call to <code style={UF.code}>find(4)</code> is one hop.</span>,
+        desc: <span>While <code style={UF.code}>find(4)</code> climbs up, it <strong style={{ color: "#7fd6b0" }}>rewires every node it passed through</strong> to point straight at the root. The tree gets completely flat. That is what "flatten" means — skip all the middlemen. Next call to <code style={UF.code}>find(4)</code> is one hop.</span>,
       },
       {
         title: "5.  union() — merging two groups into one",
         svg: <UF_Eli5Step5 />,
-        desc: <span><code style={UF.code}>union(3, 5)</code>: find root of each (1 and 4), then <code style={UF.code}>parent[4] = 1</code>. One assignment. <strong style={{ color: "#86efac" }}>Union by rank</strong> keeps trees flat from the start by always attaching the smaller tree under the larger. Together with path compression: nearly O(1) per operation.</span>,
+        desc: <span><code style={UF.code}>union(3, 5)</code>: find root of each (1 and 4), then <code style={UF.code}>parent[4] = 1</code>. One assignment. <strong style={{ color: "#7fd6b0" }}>Union by rank</strong> keeps trees flat from the start by always attaching the smaller tree under the larger. Together with path compression: nearly O(1) per operation.</span>,
       },
     ];
 
@@ -671,20 +785,20 @@
             <div style={UF.sectionLine} />
           </div>
           <div style={UF.card}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 20px", borderBottom: "1px solid #1e2d45" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 20px", borderBottom: "1px solid #1f3540" }}>
               <div style={{ display: "flex", gap: 16 }}>
                 {[["time", "O(α(n))"], ["space", "O(n)"], ["technique", "Union-Find + DSU"]].map(([k, v]) => (
                   <div key={k} style={{ fontSize: 11 }}>
-                    <span style={{ color: "#38bdf8", marginRight: 5 }}>{k}</span>
-                    <span style={{ color: "#94a3b8", fontWeight: 700 }}>{v}</span>
+                    <span style={{ color: "#5f98ee", marginRight: 5 }}>{k}</span>
+                    <span style={{ color: "#c0ced8", fontWeight: 700 }}>{v}</span>
                   </div>
                 ))}
               </div>
-              <button style={{ ...UF.btn, color: copied ? "#86efac" : "#38bdf8" }} onClick={copy}>
+              <button style={{ ...UF.btn, color: copied ? "#7fd6b0" : "#5f98ee" }} onClick={copy}>
                 {copied ? "copied!" : "copy"}
               </button>
             </div>
-            <pre style={{ ...UF.codeBlock, color: "#94a3b8" }}>{UF_SOLUTION}</pre>
+            <pre style={{ ...UF.codeBlock, color: "#c0ced8" }}>{UF_SOLUTION}</pre>
           </div>
         </div>
       );
@@ -718,7 +832,7 @@
         id: "and",
         symbol: "&",
         name: "AND",
-        color: "#00ff88",
+        color: "#7fd6b0",
         desc: "Both bits must be 1 → result is 1. Used to MASK (isolate) specific bits.",
         lcUse: "Check if a bit is set, extract specific bits",
         examples: [
@@ -732,7 +846,7 @@
         id: "or",
         symbol: "|",
         name: "OR",
-        color: "#ff6b35",
+        color: "#d08a43",
         desc: "Either bit is 1 → result is 1. Used to SET specific bits.",
         lcUse: "Set a bit, combine bitmasks",
         examples: [
@@ -746,7 +860,7 @@
         id: "xor",
         symbol: "^",
         name: "XOR",
-        color: "#b388ff",
+        color: "#b49cf0",
         desc: "Bits are DIFFERENT → result is 1. Same bits → 0. Key property: n ^ n = 0, n ^ 0 = n",
         lcUse: "Find unique number, swap without temp var, toggle bits",
         examples: [
@@ -760,7 +874,7 @@
         id: "not",
         symbol: "~",
         name: "NOT",
-        color: "#ff4081",
+        color: "#e8707a",
         desc: "Flips ALL bits. In Python: ~n = -(n+1) due to two's complement with infinite precision.",
         lcUse: "Complement, create inverse masks",
         examples: [
@@ -774,7 +888,7 @@
         id: "lshift",
         symbol: "<<",
         name: "Left Shift",
-        color: "#40c4ff",
+        color: "#a8d0ff",
         desc: "Shift bits LEFT by n positions. Equivalent to multiplying by 2ⁿ. New right bits = 0.",
         lcUse: "Multiply by powers of 2, build bitmasks (1 << i)",
         examples: [
@@ -788,7 +902,7 @@
         id: "rshift",
         symbol: ">>",
         name: "Right Shift",
-        color: "#ffd740",
+        color: "#e8d29b",
         desc: "Shift bits RIGHT by n positions. Equivalent to floor-dividing by 2ⁿ. Drops rightmost bits.",
         lcUse: "Divide by powers of 2, iterate through bits",
         examples: [
@@ -818,21 +932,25 @@
       return (n >>> 0).toString(2).slice(-bits).padStart(bits, "0");
     }
 
+    // Every bit, and every position number above it, gets the same fixed-width cell so columns line up.
+    const BIT_W = 26;
+
     function BitRow({ label, value, highlight, color }) {
       const bin = toBin(value);
       return (
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 6 }}>
-          <span style={{ width: 90, fontSize: 12, color: "#888", fontFamily: "monospace", textAlign: "right" }}>{label}</span>
-          <span style={{ fontFamily: "monospace", fontSize: 18, letterSpacing: 6, color: "#fff" }}>
+          <span style={{ width: 90, fontSize: 12, color: "#9fb2bf", fontFamily: "inherit", textAlign: "right" }}>{label}</span>
+          <span style={{ display: "flex", fontSize: 18 }}>
             {bin.split("").map((bit, i) => (
               <span key={i} style={{
-                color: highlight && highlight[i] ? color || "#00ff88" : bit === "1" ? "#ccc" : "#444",
+                width: BIT_W, textAlign: "center",
+                color: highlight && highlight[i] ? color || "#7fd6b0" : bit === "1" ? "#dce6ee" : "#6f8697",
                 fontWeight: highlight && highlight[i] ? "bold" : "normal",
-                textShadow: highlight && highlight[i] ? `0 0 8px ${color || "#00ff88"}` : "none",
+                textShadow: highlight && highlight[i] ? `0 0 8px ${color || "#7fd6b0"}88` : "none",
               }}>{bit}</span>
             ))}
           </span>
-          <span style={{ fontFamily: "monospace", fontSize: 13, color: "#666" }}> = {value}</span>
+          <span style={{ fontFamily: "inherit", fontSize: 13, color: "#9fb2bf" }}> = {value}</span>
         </div>
       );
     }
@@ -846,16 +964,16 @@
       return (
         <div onClick={onClick} style={{
           cursor: "pointer",
-          border: `1px solid ${isSelected ? op.color : "#222"}`,
+          border: `1px solid ${isSelected ? op.color : "#1f3540"}`,
           borderRadius: 8,
           padding: "12px 16px",
-          background: isSelected ? `${op.color}18` : "#111",
+          background: isSelected ? `linear-gradient(${op.color}18, ${op.color}18), #0f1c22` : "#0f1c22",
           transition: "all 0.15s",
           boxShadow: isSelected ? `0 0 16px ${op.color}44` : "none",
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ fontSize: 22, fontFamily: "monospace", color: op.color, fontWeight: "bold" }}>{op.symbol}</span>
-            <span style={{ color: "#eee", fontWeight: 600, fontSize: 14 }}>{op.name}</span>
+            <span style={{ fontSize: 22, fontFamily: "inherit", color: op.color, fontWeight: "bold" }}>{op.symbol}</span>
+            <span style={{ color: "#dce6ee", fontWeight: 600, fontSize: 14 }}>{op.name}</span>
           </div>
         </div>
       );
@@ -877,12 +995,12 @@
       const rHighlight = getHighlight(selectedOp.id, aVal, bVal, result);
 
       return (
-        <div style={{ minHeight: "100vh", background: "#090909", color: "#eee", fontFamily: "'Courier New', monospace", padding: "32px 20px" }}>
+        <div style={{ minHeight: "100vh", color: "#dce6ee", fontFamily: "'Fira Code', ui-monospace, monospace", padding: "32px 20px" }}>
           <div style={{ maxWidth: 800, margin: "0 auto" }}>
-            <div style={{ marginBottom: 36, borderBottom: "1px solid #1a1a1a", paddingBottom: 20 }}>
-              <div style={{ fontSize: 11, letterSpacing: 4, color: "#444", textTransform: "uppercase", marginBottom: 6 }}>Python</div>
-              <h1 style={{ fontSize: 28, fontWeight: 900, margin: 0, color: "#fff", letterSpacing: -1 }}>Bit Operations</h1>
-              <p style={{ color: "#555", fontSize: 13, marginTop: 6 }}>Interactive reference for LeetCode problems</p>
+            <div style={{ marginBottom: 36, borderBottom: "1px solid #1f3540", paddingBottom: 20 }}>
+              <div style={{ fontSize: 11, letterSpacing: 4, color: "#6f8697", textTransform: "uppercase", marginBottom: 6 }}>Python</div>
+              <h1 style={{ fontSize: 28, fontWeight: 900, margin: 0, color: "#f2f6fa", letterSpacing: -1 }}>Bit Operations</h1>
+              <p style={{ color: "#9fb2bf", fontSize: 13, marginTop: 6 }}>Interactive reference for LeetCode problems</p>
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 28 }}>
@@ -892,33 +1010,33 @@
               ))}
             </div>
 
-            <div style={{ background: "#0f0f0f", border: `1px solid ${selectedOp.color}33`, borderRadius: 12, padding: 24, marginBottom: 24 }}>
+            <div style={{ background: "#0f1c22", border: `1px solid ${selectedOp.color}33`, borderRadius: 12, padding: 24, marginBottom: 24 }}>
               <div style={{ marginBottom: 20 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
-                  <span style={{ fontSize: 36, fontFamily: "monospace", color: selectedOp.color, fontWeight: "bold", textShadow: `0 0 20px ${selectedOp.color}` }}>{selectedOp.symbol}</span>
+                  <span style={{ fontSize: 36, fontFamily: "inherit", color: selectedOp.color, fontWeight: "bold", textShadow: `0 0 20px ${selectedOp.color}` }}>{selectedOp.symbol}</span>
                   <div>
-                    <div style={{ fontSize: 20, fontWeight: 700, color: "#fff" }}>{selectedOp.name}</div>
+                    <div style={{ fontSize: 20, fontWeight: 700, color: "#f2f6fa" }}>{selectedOp.name}</div>
                     <div style={{ fontSize: 11, color: selectedOp.color, letterSpacing: 2 }}>BITWISE OPERATION</div>
                   </div>
                 </div>
-                <p style={{ color: "#aaa", fontSize: 14, margin: 0, lineHeight: 1.6 }}>{selectedOp.desc}</p>
-                <div style={{ marginTop: 8, fontSize: 12, color: "#555" }}>
-                  <span style={{ color: "#444" }}>LeetCode use: </span>
-                  <span style={{ color: "#777" }}>{selectedOp.lcUse}</span>
+                <p style={{ color: "#c0ced8", fontSize: 14, margin: 0, lineHeight: 1.6 }}>{selectedOp.desc}</p>
+                <div style={{ marginTop: 8, fontSize: 12, color: "#9fb2bf" }}>
+                  <span style={{ color: "#6f8697" }}>LeetCode use: </span>
+                  <span style={{ color: "#9fb2bf" }}>{selectedOp.lcUse}</span>
                 </div>
               </div>
 
               <div style={{ marginBottom: 16 }}>
-                <div style={{ fontSize: 11, color: "#444", letterSpacing: 2, marginBottom: 8 }}>EXAMPLES</div>
+                <div style={{ fontSize: 11, color: "#6f8697", letterSpacing: 2, marginBottom: 8 }}>EXAMPLES</div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   {selectedOp.examples.map((e, i) => (
                     <button key={i}
                       onClick={() => { setSelectedEx(i); setShowCustom(false); }}
                       style={{
-                        background: !showCustom && selectedEx === i ? `${selectedOp.color}22` : "#161616",
-                        border: `1px solid ${!showCustom && selectedEx === i ? selectedOp.color : "#222"}`,
+                        background: !showCustom && selectedEx === i ? `linear-gradient(${selectedOp.color}22, ${selectedOp.color}22), #0a1519` : "#0a1519",
+                        border: `1px solid ${!showCustom && selectedEx === i ? selectedOp.color : "#1f3540"}`,
                         borderRadius: 6, padding: "6px 12px", cursor: "pointer",
-                        color: !showCustom && selectedEx === i ? selectedOp.color : "#666", fontSize: 12, fontFamily: "monospace",
+                        color: !showCustom && selectedEx === i ? selectedOp.color : "#9fb2bf", fontSize: 12, fontFamily: "inherit",
                       }}>
                       {e.label}
                     </button>
@@ -926,10 +1044,10 @@
                   <button
                     onClick={() => setShowCustom(true)}
                     style={{
-                      background: showCustom ? `${selectedOp.color}22` : "#161616",
-                      border: `1px solid ${showCustom ? selectedOp.color : "#222"}`,
+                      background: showCustom ? `linear-gradient(${selectedOp.color}22, ${selectedOp.color}22), #0a1519` : "#0a1519",
+                      border: `1px solid ${showCustom ? selectedOp.color : "#1f3540"}`,
                       borderRadius: 6, padding: "6px 12px", cursor: "pointer",
-                      color: showCustom ? selectedOp.color : "#555", fontSize: 12,
+                      color: showCustom ? selectedOp.color : "#9fb2bf", fontSize: 12, fontFamily: "inherit",
                     }}>
                     custom ✎
                   </button>
@@ -939,39 +1057,41 @@
               {showCustom && (
                 <div style={{ display: "flex", gap: 12, marginBottom: 16 }}>
                   <div>
-                    <div style={{ fontSize: 11, color: "#444", marginBottom: 4 }}>A (integer)</div>
+                    <div style={{ fontSize: 11, color: "#6f8697", marginBottom: 4 }}>A (integer)</div>
                     <input type="number" value={customA} onChange={e => setCustomA(e.target.value)}
                       placeholder="e.g. 12"
-                      style={{ background: "#161616", border: "1px solid #333", borderRadius: 6, color: "#eee", padding: "6px 10px", fontFamily: "monospace", width: 100, fontSize: 14 }} />
+                      style={{ background: "#0a1519", border: "1px solid #6f8697", borderRadius: 6, color: "#dce6ee", padding: "6px 10px", fontFamily: "inherit", width: 100, fontSize: 14 }} />
                   </div>
                   {selectedOp.id !== "not" && (
                     <div>
-                      <div style={{ fontSize: 11, color: "#444", marginBottom: 4 }}>B (integer)</div>
+                      <div style={{ fontSize: 11, color: "#6f8697", marginBottom: 4 }}>B (integer)</div>
                       <input type="number" value={customB} onChange={e => setCustomB(e.target.value)}
                         placeholder="e.g. 10"
-                        style={{ background: "#161616", border: "1px solid #333", borderRadius: 6, color: "#eee", padding: "6px 10px", fontFamily: "monospace", width: 100, fontSize: 14 }} />
+                        style={{ background: "#0a1519", border: "1px solid #6f8697", borderRadius: 6, color: "#dce6ee", padding: "6px 10px", fontFamily: "inherit", width: 100, fontSize: 14 }} />
                     </div>
                   )}
                 </div>
               )}
 
-              <div style={{ background: "#060606", borderRadius: 10, padding: 20, border: "1px solid #1a1a1a" }}>
-                <div style={{ fontSize: 11, color: "#333", letterSpacing: 3, marginBottom: 16 }}>
+              <div style={{ background: "#0a1519", borderRadius: 10, padding: 20, border: "1px solid #1f3540" }}>
+                <div style={{ fontSize: 11, color: "#6f8697", letterSpacing: 3, marginBottom: 16 }}>
                   BIT VISUALIZATION &nbsp;&nbsp; (8 LSBs shown)
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
                   <span style={{ width: 90 }}></span>
-                  <span style={{ fontFamily: "monospace", fontSize: 11, letterSpacing: 6, color: "#333" }}>76543210</span>
+                  <span style={{ display: "flex", fontSize: 11, color: "#6f8697" }}>
+                    {[7, 6, 5, 4, 3, 2, 1, 0].map(p => <span key={p} style={{ width: BIT_W, textAlign: "center" }}>{p}</span>)}
+                  </span>
                 </div>
                 <BitRow label="A" value={aVal} color={selectedOp.color} />
                 {bVal !== null && <BitRow label="B" value={bVal} color={selectedOp.color} />}
                 <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "8px 0" }}>
-                  <span style={{ width: 90, textAlign: "right", fontSize: 18, color: selectedOp.color, fontFamily: "monospace", fontWeight: "bold" }}>{selectedOp.symbol}</span>
-                  <span style={{ fontFamily: "monospace", fontSize: 14, letterSpacing: 6, color: "#222" }}>--------</span>
+                  <span style={{ width: 90, textAlign: "right", fontSize: 18, color: selectedOp.color, fontFamily: "inherit", fontWeight: "bold" }}>{selectedOp.symbol}</span>
+                  <span style={{ width: BIT_W * 8, height: 1, background: "#2c4f7a" }} />
                 </div>
                 <BitRow label="Result" value={result} highlight={rHighlight} color={selectedOp.color} />
-                <div style={{ marginTop: 16, padding: "10px 14px", background: "#0a0a0a", borderRadius: 6, border: "1px solid #1a1a1a" }}>
-                  <span style={{ color: "#555", fontSize: 12 }}>
+                <div style={{ marginTop: 16, padding: "10px 14px", background: "#0a1519", borderRadius: 6, border: "1px solid #1f3540" }}>
+                  <span style={{ color: "#9fb2bf", fontSize: 12 }}>
                     {selectedOp.id === "not"
                       ? `~${aVal} = ${result}`
                       : selectedOp.id === "lshift" || selectedOp.id === "rshift"
@@ -983,13 +1103,13 @@
             </div>
 
             {(selectedOp.id === "and" || selectedOp.id === "or" || selectedOp.id === "xor") && (
-              <div style={{ background: "#0f0f0f", border: "1px solid #1a1a1a", borderRadius: 10, padding: 20, marginBottom: 24 }}>
-                <div style={{ fontSize: 11, color: "#444", letterSpacing: 2, marginBottom: 14 }}>TRUTH TABLE</div>
-                <table style={{ borderCollapse: "collapse", width: "100%", fontFamily: "monospace", fontSize: 14 }}>
+              <div style={{ background: "#0f1c22", border: "1px solid #1f3540", borderRadius: 10, padding: 20, marginBottom: 24 }}>
+                <div style={{ fontSize: 11, color: "#6f8697", letterSpacing: 2, marginBottom: 14 }}>TRUTH TABLE</div>
+                <table style={{ borderCollapse: "collapse", width: "100%", fontFamily: "inherit", fontSize: 14 }}>
                   <thead>
                     <tr>
                       {["A", "B", "Result"].map(h => (
-                        <th key={h} style={{ textAlign: "center", padding: "6px 16px", color: "#444", fontWeight: 400, borderBottom: "1px solid #1a1a1a" }}>{h}</th>
+                        <th key={h} style={{ textAlign: "center", padding: "6px 16px", color: "#6f8697", fontWeight: 400, borderBottom: "1px solid #1f3540" }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -998,9 +1118,9 @@
                       const r = selectedOp.op(a, b);
                       return (
                         <tr key={`${a}${b}`}>
-                          <td style={{ textAlign: "center", padding: "6px 16px", color: a ? selectedOp.color : "#444" }}>{a}</td>
-                          <td style={{ textAlign: "center", padding: "6px 16px", color: b ? selectedOp.color : "#444" }}>{b}</td>
-                          <td style={{ textAlign: "center", padding: "6px 16px", color: r ? selectedOp.color : "#333", fontWeight: r ? "bold" : "normal" }}>{r}</td>
+                          <td style={{ textAlign: "center", padding: "6px 16px", color: a ? selectedOp.color : "#6f8697" }}>{a}</td>
+                          <td style={{ textAlign: "center", padding: "6px 16px", color: b ? selectedOp.color : "#6f8697" }}>{b}</td>
+                          <td style={{ textAlign: "center", padding: "6px 16px", color: r ? selectedOp.color : "#6f8697", fontWeight: r ? "bold" : "normal" }}>{r}</td>
                         </tr>
                       );
                     })}
@@ -1009,22 +1129,22 @@
               </div>
             )}
 
-            <div style={{ background: "#0f0f0f", border: "1px solid #1a1a1a", borderRadius: 10, padding: 20 }}>
-              <div style={{ fontSize: 11, color: "#444", letterSpacing: 2, marginBottom: 16 }}>COMMON PATTERNS & TRICKS</div>
+            <div style={{ background: "#0f1c22", border: "1px solid #1f3540", borderRadius: 10, padding: 20 }}>
+              <div style={{ fontSize: 11, color: "#6f8697", letterSpacing: 2, marginBottom: 16 }}>COMMON PATTERNS & TRICKS</div>
               <div style={{ display: "grid", gap: 2 }}>
                 {BIT_TRICKS.map((t, i) => (
-                  <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 16, padding: "10px 12px", borderRadius: 6, background: i % 2 === 0 ? "#0a0a0a" : "transparent" }}>
-                    <code style={{ color: "#00ff88", fontSize: 13, minWidth: 220, flexShrink: 0 }}>{t.code}</code>
+                  <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 16, padding: "10px 12px", borderRadius: 6, background: i % 2 === 0 ? "#0a1519" : "transparent" }}>
+                    <code style={{ color: "#a8d0ff", fontSize: 13, minWidth: 220, flexShrink: 0 }}>{t.code}</code>
                     <div>
-                      <div style={{ color: "#ccc", fontSize: 13, fontWeight: 600, fontFamily: "sans-serif" }}>{t.name}</div>
-                      <div style={{ color: "#555", fontSize: 12, fontFamily: "sans-serif" }}>{t.desc}</div>
+                      <div style={{ color: "#c0ced8", fontSize: 13, fontWeight: 600, fontFamily: "inherit" }}>{t.name}</div>
+                      <div style={{ color: "#9fb2bf", fontSize: 12, fontFamily: "inherit" }}>{t.desc}</div>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div style={{ marginTop: 24, textAlign: "center", color: "#2a2a2a", fontSize: 11, letterSpacing: 2 }}>
+            <div style={{ marginTop: 24, textAlign: "center", color: "#6f8697", fontSize: 11, letterSpacing: 2 }}>
               BITS · MASKS · SHIFTS
             </div>
           </div>
@@ -1113,32 +1233,32 @@
       return rows;
     }
 
-    function tcTheme(mode) {
-      const dark = mode === "dark";
+    // The portfolio's night mode (soteras.dev): one theme, no light toggle.
+    function tcTheme() {
       return {
-        dark,
-        bg: dark ? "#0a0a0f" : "#f6f8fb",
-        cardBg: dark ? "#0f172a" : "#ffffff",
-        cardBorder: dark ? "#1e2d45" : "#dbe3ee",
-        text: dark ? "#e2e8f0" : "#1e293b",
-        heading: dark ? "#f0f6ff" : "#0f172a",
-        subtext: dark ? "#64748b" : "#5b6b82",
-        accent: dark ? "#38bdf8" : "#0284c7",
-        accentBg: dark ? "#0c2340" : "#e0f2fe",
-        accentBorder: dark ? "#1e4060" : "#bae3fb",
-        sign: dark ? "#f59e0b" : "#b45309",
-        signBg: dark ? "#3a2205" : "#fef3c7",
-        zeroText: dark ? "#475569" : "#94a3b8",
-        codeBg: dark ? "#060a12" : "#f1f5f9",
-        changed: dark ? "#34d399" : "#047857",
-        changedRing: dark ? "rgba(52,211,153,0.28)" : "rgba(4,120,87,0.16)",
+        dark: true,
+        bg: "transparent",
+        cardBg: "#0f1c22",
+        cardBorder: "#1f3540",
+        text: "#dce6ee",
+        heading: "#f2f6fa",
+        subtext: "#9fb2bf",
+        accent: "#5f98ee",
+        accentBg: "#13243a",
+        accentBorder: "#2c4f7a",
+        sign: "#d08a43",
+        signBg: "#2a1b0e",
+        zeroText: "#6f8697",
+        codeBg: "#0a1519",
+        changed: "#7fd6b0",
+        changedRing: "rgba(127,214,176,0.25)",
       };
     }
 
     function tcStyles(T) {
       return {
         wrapper: {
-          fontFamily: "'IBM Plex Mono', 'Fira Code', 'Courier New', monospace",
+          fontFamily: "'Fira Code', ui-monospace, monospace",
           background: T.bg, color: T.text, minHeight: "100vh", padding: "2rem 1rem",
           transition: "background .2s, color .2s",
         },
@@ -1215,7 +1335,7 @@
         }),
         decimalInput: {
           fontFamily: "inherit", fontSize: 20, width: 110, padding: "8px 10px",
-          borderRadius: 8, border: `1px solid ${T.cardBorder}`, background: T.bg, color: T.text,
+          borderRadius: 8, border: `1px solid ${T.cardBorder}`, background: T.codeBg, color: T.text,
         },
         decimalBig: { fontSize: 13, color: T.subtext },
         decimalBigVal: (isNeg) => ({ fontWeight: 700, color: isNeg ? T.sign : T.accent, fontSize: 15 }),
@@ -1719,8 +1839,7 @@
     }
 
     function TwosComplement() {
-      const [mode, setMode] = useState("light");
-      const T = tcTheme(mode);
+      const T = tcTheme();
       const S = tcStyles(T);
       return (
         <div style={S.wrapper}>
@@ -1731,9 +1850,6 @@
                 <h1 style={S.h1}>Two's Complement</h1>
                 <p style={S.subtitle}>Warm-up: reading binary as decimal, and back again — before signed integers.</p>
               </div>
-              <button style={S.themeBtn} onClick={() => setMode(m => m === "dark" ? "light" : "dark")}>
-                {mode === "dark" ? "☀ light" : "🌙 dark"}
-              </button>
             </div>
             <BinaryIntro S={S} />
             <BinaryDecimalConverter S={S} />
@@ -1888,8 +2004,7 @@
     }
 
     function DecimalToBinary() {
-      const [mode, setMode] = useState("light");
-      const T = tcTheme(mode);
+      const T = tcTheme();
       const S = tcStyles(T);
       return (
         <div style={S.wrapper}>
@@ -1900,9 +2015,6 @@
                 <h1 style={S.h1}>Decimal → Binary</h1>
                 <p style={S.subtitle}>Converting a decimal number into binary using the divide-by-2 method.</p>
               </div>
-              <button style={S.themeBtn} onClick={() => setMode(m => m === "dark" ? "light" : "dark")}>
-                {mode === "dark" ? "☀ light" : "🌙 dark"}
-              </button>
             </div>
             <BinaryIntro S={S} />
             <DivideByTwoExplainer S={S} />
