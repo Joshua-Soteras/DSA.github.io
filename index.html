@@ -134,6 +134,40 @@
     .rm-key-sealed { border: 1px dashed #56697a; background: #111920; }
     .rm-key-path { height: 0; border-top: 2px dashed #e6f0ff; border-radius: 0; }
     @media (max-width: 640px) { .rm-band { padding: 12px 20px 10px; } .rm-foot { padding: 10px 16px 14px; } }
+    /* ── Constellation: a free-floating star chart straight on the page's sky (no window or backdrop) ── */
+    .cn-graph { max-width: 1400px; margin: 0 auto; }
+    .cn-info { max-width: 1180px; margin: 0 auto 4px; min-height: 70px; font-size: 12.5px; line-height: 1.7; color: #c0ced8; }
+    @media (max-width: 640px) { .cn-info { min-height: 150px; } }
+    .cn-info-title { font-family: 'Cinzel', serif; font-size: 16px; font-weight: 700; letter-spacing: 0.08em; color: #a8d0ff; margin-right: 12px; }
+    .cn-info-kind { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: #9fb2bf; }
+    .cn-info-dim { color: #9fb2bf; margin-left: 8px; }
+    .cn-box { width: 100%; }
+    .cn-box > svg { display: block; overflow: visible; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .cn-node { cursor: pointer; transition: opacity 0.2s; }
+    .cn-node:active { cursor: grabbing; }
+    .cn-key { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 22px; margin-top: 8px; font-size: 11px; color: #9fb2bf; list-style: none; }
+    .cn-key li { display: flex; align-items: center; gap: 6px; }
+    .cn-link { font: inherit; background: none; border: none; padding: 0 8px 0 0; cursor: pointer; color: #a8d0ff; text-decoration: underline; text-decoration-color: rgba(168, 208, 255, 0.35); text-underline-offset: 3px; }
+    .cn-link:hover { color: #fff; text-decoration-color: #fff; }
+    .cn-label {
+      font-family: 'Fira Code', monospace; font-size: 14px; fill: #dce6ee;
+      paint-order: stroke; stroke: #0a1418; stroke-width: 3.5px; stroke-linejoin: round; transition: opacity 0.2s;
+    }
+    .cn-small .cn-label { font-size: 12px; }
+    .cn-small .cn-label-topic, .cn-small .cn-label-lesson { font-size: 12.5px; }
+    .cn-label-topic { font-size: 14.5px; font-weight: 600; fill: #eef3fb; }
+    .cn-label-sealed { font-weight: 500; fill: #a9bac6; }
+    .cn-label-lesson { font-size: 14.5px; font-weight: 700; fill: #cfe0ff; }
+    .cn-flash { animation: cn-flash 1.8s ease-out; }
+    @keyframes cn-flash { 0%, 100% { text-shadow: none; } 25% { color: #fff; text-shadow: 0 0 14px #a8d0ff, 0 0 3px #fff; } }
+    .cn-list { margin-top: 14px; font-size: 12px; color: #9fb2bf; }
+    .cn-list summary { cursor: pointer; padding: 6px 0; }
+    .cn-list ul { list-style: none; padding-left: 18px; line-height: 1.8; }
+    .cn-list > ul { padding-left: 0; margin-top: 6px; }
+    .cn-list-topic { font-family: 'Cinzel', serif; font-weight: 700; letter-spacing: 0.08em; color: #dce6ee; }
+    .cn-list-link { font: inherit; background: none; border: none; padding: 0; cursor: pointer; color: #a8d0ff; text-align: left; }
+    .cn-list-link:hover { color: #fff; text-decoration: underline; }
+    .cn-list p { margin-top: 8px; }
     .rm-pause { font: inherit; cursor: pointer; padding: 3px 10px; border: 1px solid rgba(220, 232, 245, 0.3); background: transparent; color: #dce6ee; }
   </style>
 </head>
@@ -192,14 +226,24 @@
     // ─────────────────────────────────────────────────────────────────────────────
 
     // `area` files a lesson under a roadmap topic (an id from RM_TOPICS below): it shows up as a
-    // note in that topic's sub-tree.
+    // note in that topic's sub-tree. `sections` lists the lesson's sections for the Constellation:
+    // [short label for the sky, the heading's exact text on the page] (matched ignoring case).
     const TOPICS = [
       { id: "roadmap", label: "Roadmap", tag: "18 topics", component: (p) => <Roadmap {...p} /> },
-      { id: "decimal-to-binary", label: "Decimal → Binary", tag: "Conversion", area: "bit", component: () => <DecimalToBinary /> },
-      { id: "twos-complement", label: "Two's Complement", tag: "Binary", area: "bit", component: () => <TwosComplement /> },
-      { id: "union-find", label: "Union-Find",    tag: "LC 684",  area: "graphs", component: () => <UnionFindVisualizer /> },
-      { id: "bit-ops",    label: "Bit Operations", tag: "Python",  area: "bit", component: () => <BitOps /> },
-      { id: "ll-sentinels", label: "Sentinel Nodes", tag: "Python", area: "linked-list", component: () => <LinkedListSentinels /> },
+      { id: "constellation", label: "Constellation", tag: "sky map", component: (p) => <Constellation {...p} /> },
+      { id: "decimal-to-binary", label: "Decimal → Binary", tag: "Conversion", area: "bit", component: () => <DecimalToBinary />,
+        sections: [["What is binary?", "What is binary?"], ["Divide by 2", "Decimal → binary: divide by 2"], ["Time & space", "Time & space complexity"]] },
+      { id: "twos-complement", label: "Two's Complement", tag: "Binary", area: "bit", component: () => <TwosComplement />,
+        sections: [["What is binary?", "What is binary?"], ["Decimal ↔ binary", "Decimal ↔ binary (8-bit)"], ["What it is (ELI5)", "What is two's complement? (ELI5)"],
+          ["Adding 1 (carries)", "What happens when we add 1? (carrying)"], ["Worked examples", "Two's complement — worked examples"], ["Time & space", "Time & space complexity"]] },
+      { id: "union-find", label: "Union-Find",    tag: "LC 684",  area: "graphs", component: () => <UnionFindVisualizer />,
+        sections: [["Explained simply", "Explained simply — step by step"], ["Walkthrough", "Algorithm walkthrough"], ["Optimal solution", "Optimal solution"], ["Time & space", "Time & space complexity"]] },
+      { id: "bit-ops",    label: "Bit Operations", tag: "Python",  area: "bit", component: () => <BitOps />,
+        sections: [["The operators", "Bitwise operation"], ["Truth table", "Truth table"], ["Patterns & tricks", "Common patterns & tricks"], ["Time & space", "Time & space complexity"]] },
+      { id: "ll-sentinels", label: "Sentinel Nodes", tag: "Python", area: "linked-list", component: () => <LinkedListSentinels />,
+        sections: [["What is a sentinel?", "What is a sentinel?"], ["Where skipping breaks", "Where skipping the sentinel breaks"], ["The node classes", "The node classes"],
+          ["Head might change", "Template 1: the head might change"], ["Building a new list", "Template 2: building a new list"], ["Two sentinels", "Template 3: two sentinels (doubly linked)"],
+          ["Time & space", "Time & space complexity"], ["Checklist", "Checklist"]] },
       // { id: "two-pointers", label: "Two Pointers", tag: "LC 15", area: "two-pointers", component: () => <TwoPointers /> },
     ];
 
@@ -280,11 +324,29 @@
       const [focus, setFocus] = useState(null);
       const topic = TOPICS.find(t => t.id === active);
       const View = topic.component;
-      const go = (id) => {
+      // a section to scroll to once the lesson has drawn (from the Constellation)
+      const [jump, setJump] = useState(null);
+      const go = (id, head) => {
         if (id === "roadmap" && active === "roadmap") setFocus(null); // the Roadmap tab again: back to the overview
         setActiveTab(id);
         window.scrollTo(0, 0);
+        setJump(head ? { head } : null);
       };
+      React.useEffect(() => {
+        if (!jump) return;
+        const raf = requestAnimationFrame(() => {
+          const want = jump.head.trim().toLowerCase();
+          const el = [...document.querySelectorAll("#root span, #root div")]
+            .find(e => e.childElementCount === 0 && e.textContent.trim().toLowerCase() === want);
+          if (!el) return;
+          const nav = document.querySelector("nav");
+          window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (nav ? nav.offsetHeight : 0) - 20, behavior: RM_CALM ? "auto" : "smooth" });
+          el.classList.remove("cn-flash");
+          void el.offsetWidth; // restart the flash if the same heading is picked twice
+          el.classList.add("cn-flash");
+        });
+        return () => cancelAnimationFrame(raf);
+      }, [jump]);
       return (
         <>
           <Nav active={active} onChange={go} />
@@ -680,6 +742,769 @@
                 {!RM_CALM && <li><button className="rm-pause" aria-pressed={!paused} onClick={() => setPaused(p => !p)}>Motion: {paused ? "off" : "on"}</button></li>}
               </ul>
             </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────────
+    // CONSTELLATION — the roadmap as a free-floating star chart, like Obsidian's graph view, drawn
+    // with the Ascension Grid's art from soteras.dev (components/ascension/). Topics are linked by
+    // NeetCode's prerequisites, each lesson hangs off its topic and each section off its lesson.
+    // A small force simulation lays it out to fit the page; the stars drift, and can be dragged.
+    // It sits straight on the page's night sky: no window, border or backdrop.
+    // Sections come from `sections` in TOPICS: [short label for the chart, the heading's exact text].
+    // ─────────────────────────────────────────────────────────────────────────────
+
+    const CN_R = 32;                                  // the portfolio's medallion radius; nodes scale it
+    const CN_SCALE = { topic: 0.58, lesson: 0.44 };
+    const CN_CORE = { topic: 19, sealed: 14, lesson: 15, section: 10 }; // drawn radius of each kind
+    const CN_CHAR = { topic: 8.7, lesson: 8.7, section: 8.4 }, CN_HALF_H = 10;
+    const CN_CHAR_SMALL = { topic: 7.5, lesson: 7.5, section: 7.2 };   // on narrow pages (12.5px / 12px names)
+    const CN_NARROW = 720; // label width per character (Fira Code is 0.6em), half height
+    const CN_VIOLET = { hi: "#efeaff", mid: "#b4abe8", lo: "#6a6598", band: "#4e4b76", glow: "#b9adff" };
+
+    const cnPolar = (r, deg) => [r * Math.cos(deg * Math.PI / 180), r * Math.sin(deg * Math.PI / 180)];
+    const cnPt = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+    const cnArc = (r, a0, a1) => `M${cnPt(cnPolar(r, a0))}A${r} ${r} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} ${a1 > a0 ? 1 : 0} ${cnPt(cnPolar(r, a1))}`;
+
+    /** The graph itself: every star and every link. */
+    const CN_GRAPH = (() => {
+      const nodes = [], links = [];
+      RM_TOPICS.forEach(t => {
+        const ls = rmNotes(t.id);
+        nodes.push({ id: t.id, kind: "topic", label: t.label, lit: ls.length > 0, topic: t.id, row: t.row, nx: t.x });
+        ls.forEach(l => {
+          nodes.push({ id: l.id, kind: "lesson", label: l.label, tag: l.tag, topic: t.id, lesson: l.id });
+          links.push({ a: t.id, b: l.id, kind: "lesson" });
+          (l.sections || []).forEach(([short, head], i) => {
+            const id = `${l.id}#${i}`;
+            nodes.push({ id, kind: "section", label: short, head, topic: t.id, lesson: l.id });
+            links.push({ a: l.id, b: id, kind: "section" });
+          });
+        });
+      });
+      RM_EDGES.forEach(([u, v]) => links.push({ a: u, b: v, kind: "prereq" }));
+      const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+      nodes.forEach((n, i) => {
+        n.i = i;
+        n.core = n.kind === "topic" ? (n.lit ? CN_CORE.topic : CN_CORE.sealed) : CN_CORE[n.kind];
+        n.w = n.label.length * CN_CHAR[n.kind];
+      });
+      links.forEach((l, i) => {
+        l.i = i; l.A = byId[l.a]; l.B = byId[l.b];
+        l.lit = l.kind !== "prereq" || (l.A.lit && l.B.lit);  // a prerequisite to or from an empty topic is a faint line
+      });
+      return { nodes, links, byId, count: (k) => nodes.filter(n => n.kind === k).length };
+    })();
+
+    /** Is this link on the aimed star's path: its branch, and its topic's prerequisites back to the root? */
+    function cnHot(aim, l, lineage) {
+      if (!aim) return false;
+      if (l.kind === "prereq") return lineage.has(l.a) && lineage.has(l.b);
+      if (aim.kind === "topic") return l.B.topic === aim.id;
+      if (aim.kind === "lesson") return l.B.lesson === aim.id;
+      return l.B.id === aim.id || (l.B.kind === "lesson" && l.B.id === aim.lesson);
+    }
+
+    // ── the layout: a small force simulation (repulsion, springs, gentle gravity, no overlaps) ──
+    const CN_PAD = 16;  // the chart keeps this far from the page's edges
+    const cnCollide = (n) => n.core + 12 + n.w * (n.kind === "section" ? 0.3 : 0.38);
+
+    /** A fresh simulation for a chart `width` wide, seeded the same way every time. */
+    let CN_SMALL_NOW = false; // set by the layout in progress; label spots depend on it
+    function cnSeed(width, seed = 2026, forceSmall = false) {
+      const G = CN_GRAPH, rnd = rmRng(seed), pos = {}, small = forceSmall || width < CN_NARROW;
+      CN_SMALL_NOW = small;
+      G.nodes.forEach(n => { n.w = n.label.length * (small ? CN_CHAR_SMALL : CN_CHAR)[n.kind]; });
+      const spread = (width - 160) / 1140, gap = cnRowGap(small);
+      const sim = G.nodes.map(n => {
+        let x, y;
+        if (n.kind === "topic") {
+          // start each topic where NeetCode's tree has it, roughly; only its row keeps pulling after that
+          x = n.nx * spread + (rnd() - 0.5) * 30; y = n.row * gap;
+        } else {
+          // lessons and sections start out to the side, away from the middle
+          const p = pos[n.kind === "lesson" ? n.topic : n.lesson], d = n.kind === "lesson" ? 70 : 50;
+          const out = (p[0] >= 0 ? 0 : 180) + (rnd() - 0.5) * 140;
+          [x, y] = cnPolar(d, out); x += p[0]; y += p[1];
+        }
+        pos[n.id] = [x, y];
+        return { x: x + width / 2, y, vx: 0, vy: 0, r: cnCollide(n), fixed: false };
+      });
+      return { sim, width, alpha: 1, small };
+    }
+
+    // the topics run top to bottom in NeetCode's order: each is pulled toward the height of its row
+    const cnRowGap = (small) => small ? 230 : 175;
+    const CN_LINK = { prereq: [160, 0.22], lesson: [105, 0.55], section: [80, 0.6] };  // rest length, stiffness
+    const CN_CHARGE = { topic: 900, lesson: 520, section: 300 };
+
+    /** One step of the simulation. `top`/`bottom` bound it while it lives on the page. */
+    function cnTick(S, top = -Infinity, bottom = Infinity) {
+      const G = CN_GRAPH, P = S.sim, a = S.alpha, cx = S.width / 2;
+      for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+        const p = P[i], q = P[j];
+        let dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy;
+        if (d2 < 1) { dx = 0.5; dy = 0.5; d2 = 0.5; }
+        if (d2 > 640000) continue;
+        const fi = CN_CHARGE[G.nodes[j].kind] * a / d2, fj = CN_CHARGE[G.nodes[i].kind] * a / d2;
+        p.vx -= dx * fi; p.vy -= dy * fi; q.vx += dx * fj; q.vy += dy * fj;
+      }
+      G.links.forEach(l => {
+        const p = P[l.A.i], q = P[l.B.i], [len0, k] = CN_LINK[l.kind], len = len0;
+        const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, f = (d - len) / d * a * k * 0.5;
+        p.vx += dx * f; p.vy += dy * f; q.vx -= dx * f; q.vy -= dy * f;
+      });
+      // children fan out away from their parent's own parent, leaving that side free for the parent's name
+      G.links.forEach(l => {
+        if (l.kind === "prereq") return;
+        const p = P[l.A.i], q = P[l.B.i];
+        // lessons branch sideways, away from the middle; sections away from their topic
+        const from = l.kind === "section" ? P[G.byId[l.A.topic].i] : { x: cx, y: p.y };
+        let ux = p.x - from.x, uy = p.y - from.y;
+        if (Math.abs(ux) + Math.abs(uy) < 1) ux = 1;
+        const d = Math.hypot(ux, uy) || 1, len = CN_LINK[l.kind][0];
+        ux /= d; uy /= d;
+        q.vx += (p.x + ux * len - q.x) * 0.06 * a; q.vy += (p.y + uy * len - q.y) * 0.06 * a;
+      });
+      // gentle gravity; on narrow pages less of it up and down, so the chart grows taller, not cramped
+      const gap = cnRowGap(S.small);
+      P.forEach((p, i) => {
+        p.vx += (cx - p.x) * 0.035 * a;
+        const n = G.nodes[i];
+        if (n.kind === "topic") p.vy += (n.row * gap - p.y) * 0.35 * a;
+        // a lesson or section never rises above its topic, so the chart always reads downward
+        else { const floor = P[G.byId[n.topic].i].y - 10; if (p.y < floor) p.vy += (floor - p.y) * 0.3 * a; }
+      });
+      P.forEach((p, i) => {
+        if (p.fixed) { p.vx = p.vy = 0; return; }
+        p.vx *= 0.6; p.vy *= 0.6; p.x += p.vx; p.y += p.vy;
+        const m = CN_PAD + G.nodes[i].core;
+        p.x = Math.max(m, Math.min(S.width - m, p.x));
+        p.y = Math.max(top + m, Math.min(bottom - m, p.y));
+      });
+      // no two stars (with room for their names) overlap
+      for (let pass = 0; pass < 2; pass++) for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+        const p = P[i], q = P[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 0.01, min = p.r + q.r;
+        if (d >= min) continue;
+        const push = (min - d) / d * 0.5;
+        if (!p.fixed) { p.x -= dx * push; p.y -= dy * push; }
+        if (!q.fixed) { q.x += dx * push; q.y += dy * push; }
+      }
+      S.alpha += (0 - S.alpha) * 0.02;
+    }
+
+    /** Each link as a segment between the edges of its two stars (null when they touch). */
+    function cnSegments(pts) {
+      return CN_GRAPH.links.map(l => {
+        const [ax, ay] = pts[l.A.i], [bx, by] = pts[l.B.i], d = Math.hypot(bx - ax, by - ay) || 1;
+        const ux = (bx - ax) / d, uy = (by - ay) / d, ta = l.A.core + 3, tb = l.B.core + 3;
+        return d > ta + tb ? [[ax + ux * ta, ay + uy * ta], [bx - ux * tb, by - uy * tb]] : null;
+      });
+    }
+    const cnFlat = (segs) => segs.map(s => s && [s[0][0], s[0][1], s[1][0], s[1][1]]);
+
+    /** Nudges stars until every name has a clear spot: off every line and star, and off other names. */
+    function cnRelax(S, rounds, top = -Infinity, bottom = Infinity) {
+      const G = CN_GRAPH, P = S.sim, bounds = [2, top, S.width - 2, bottom];
+      const nudge = (k, x, y) => { if (!P[k].fixed) { P[k].x += x; P[k].y += y; } };
+      const rnd = rmRng(77);
+      let prev = null, best = Infinity, stuck = 0;
+      for (let r = 0; r < rounds; r++) {
+        const pts = P.map(p => [p.x, p.y]), flat = cnFlat(cnSegments(pts));
+        const spots = cnPlaceLabels(pts, flat.filter(Boolean), bounds, prev, CN_SLACK, true);
+        prev = spots.map(sp => sp.s); // names keep their spot while it stays clear, so they don't flip back and forth
+        let bad = 0;
+        spots.forEach((sp, i) => {
+          if (!sp.k) return;
+          bad++;
+          const b = sp.b, bx = (b[0] + b[2]) / 2, by = (b[1] + b[3]) / 2;
+          G.links.forEach((l, j) => {
+            const s = flat[j];
+            if (!s || !cnSegBox(s[0], s[1], s[2], s[3], b)) return;
+            // away from the nearest point of the line
+            const dx = s[2] - s[0], dy = s[3] - s[1], t = Math.max(0, Math.min(1, ((bx - s[0]) * dx + (by - s[1]) * dy) / (dx * dx + dy * dy || 1)));
+            let nx = bx - (s[0] + dx * t), ny = by - (s[1] + dy * t), d = Math.hypot(nx, ny);
+            if (d < 0.01) { nx = -dy; ny = dx; d = Math.hypot(nx, ny) || 1; }
+            nx /= d; ny /= d;
+            if (l.A.i !== i && l.B.i !== i) { nudge(i, nx * 1.6, ny * 1.6); nudge(l.A.i, -nx * 0.8, -ny * 0.8); nudge(l.B.i, -nx * 0.8, -ny * 0.8); }
+            else { nudge(l.A.i === i ? l.B.i : l.A.i, -nx * 1.6, -ny * 1.6); nudge(i, -ny * 1.2, nx * 1.2); } // its own link: swing it away
+          });
+          G.nodes.forEach(m => {
+            if (m.i === i) return;
+            const [mx, my] = pts[m.i], qx = Math.max(b[0], Math.min(mx, b[2])), qy = Math.max(b[1], Math.min(my, b[3]));
+            if (Math.hypot(qx - mx, qy - my) >= m.core + 3) return;
+            const dx = mx - bx, dy = my - by, d = Math.hypot(dx, dy) || 1;
+            nudge(m.i, dx / d * 1.6, dy / d * 1.6); nudge(i, -dx / d * 0.6, -dy / d * 0.6);
+          });
+          spots.forEach((o, k) => {
+            if (k === i || b[2] < o.b[0] || o.b[2] < b[0] || b[3] < o.b[1] || o.b[3] < b[1]) return;
+            const dx = pts[i][0] - pts[k][0], dy = pts[i][1] - pts[k][1], d = Math.hypot(dx, dy) || 1;
+            nudge(i, dx / d * 1, dy / d * 1); nudge(k, -dx / d * 1, -dy / d * 1);
+          });
+          if (b[0] < bounds[0]) nudge(i, 2, 0);
+          if (b[2] > bounds[2]) nudge(i, -2, 0);
+          if (b[1] < bounds[1]) nudge(i, 0, 2);
+          if (b[3] > bounds[3]) nudge(i, 0, -2);
+        });
+        // no star sits on a line that isn't its own (wide pages; a phone has too little room to promise it)
+        if (!S.small) G.links.forEach((l, j) => {
+          const sg = flat[j];
+          if (!sg) return;
+          const dx = sg[2] - sg[0], dy = sg[3] - sg[1], L2 = dx * dx + dy * dy || 1;
+          G.nodes.forEach(m => {
+            if (m.i === l.A.i || m.i === l.B.i) return;
+            const [mx, my] = pts[m.i], t = Math.max(0, Math.min(1, ((mx - sg[0]) * dx + (my - sg[1]) * dy) / L2));
+            let nx = mx - (sg[0] + dx * t), ny = my - (sg[1] + dy * t), d = Math.hypot(nx, ny);
+            if (d >= m.core + 14) return;
+            bad++;
+            if (d < 0.01) { nx = -dy; ny = dx; d = Math.hypot(nx, ny) || 1; }
+            nx /= d; ny /= d;
+            nudge(m.i, nx * 1.6, ny * 1.6); nudge(l.A.i, -nx * 0.6, -ny * 0.6); nudge(l.B.i, -nx * 0.6, -ny * 0.6);
+          });
+        });
+        if (bad < best) { best = bad; stuck = 0; }
+        else if (++stuck > 25) { stuck = 0; best = Infinity; prev = null; P.forEach((p, k) => nudge(k, (rnd() - 0.5) * 6, (rnd() - 0.5) * 6)); } // stalled: a small jiggle
+        P.forEach((p, i) => {
+          const m = CN_PAD + G.nodes[i].core;
+          p.x = Math.max(m, Math.min(S.width - m, p.x));
+          p.y = Math.max(top + m, Math.min(bottom - m, p.y));
+        });
+        S.spots = prev;
+        S.bad = bad;
+        if (!bad) return true;
+      }
+      return false;
+    }
+
+    /** Lays the chart out for a width, then moves it so it starts at the top; returns its height. */
+    function cnSettle(width, seed, forceSmall) {
+      const S = cnSeed(width, seed, forceSmall);
+      for (let i = 0; i < 420; i++) {
+        cnTick(S);
+        if (i > 200 && i % 4 === 0) cnRelax(S, 1); // make room for the names while the chart is still moving
+      }
+      S.alpha = 0;
+      S.clear = cnRelax(S, S.small ? 700 : 300);
+      // the height takes in every name, wherever it ended up
+      const pts = S.sim.map(p => [p.x, p.y]);
+      const spots = cnPlaceLabels(pts, cnFlat(cnSegments(pts)).filter(Boolean), [2, -Infinity, width - 2, Infinity], S.spots);
+      let lo = Infinity, hi = -Infinity;
+      S.sim.forEach((p, i) => {
+        const n = CN_GRAPH.nodes[i];
+        lo = Math.min(lo, p.y - n.core - 8, spots[i].b[1]); hi = Math.max(hi, p.y + n.core + 8, spots[i].b[3]);
+      });
+      S.sim.forEach(p => { p.y += CN_PAD - lo; });
+      S.height = Math.ceil(hi - lo + 2 * CN_PAD);
+      return S;
+    }
+
+    // ── labels: each name goes in the first spot around its star that touches nothing ──
+    // candidate spots: 16 directions, right by the star or a little out (a little further on phones), nearest and lowest first
+    const CN_SPOTS = [];
+    [0, 16, 34, 56].forEach(extra => {
+      for (let k = 0; k < 16; k++) {
+        CN_SPOTS.push({ deg: 90 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 22.5, extra });
+      }
+    });
+    function cnSpot({ deg, extra }, r) {
+      const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180), d = r + 11 + extra, gap = r + 7 + extra;
+      const half = CN_HALF_H + 4; // the label box's half height, padding included
+      if (Math.abs(c) > 0.38) {
+        // beside the star: far enough out that the box's nearest corner clears it
+        const ly = s * d, gy = Math.max(0, Math.abs(ly) - half), gx = Math.sqrt(Math.max(0, gap * gap - gy * gy)) + 5;
+        return [Math.sign(c) * gx, ly, c > 0 ? "start" : "end"];
+      }
+      return [c * d, Math.sign(s) * (gap + half), "middle"]; // above or below
+    }
+    /** Does the segment (x1,y1)–(x2,y2) cross the box? (Liang–Barsky clipping) */
+    function cnSegBox(x1, y1, x2, y2, b) {
+      let t0 = 0, t1 = 1;
+      const dx = x2 - x1, dy = y2 - y1;
+      for (const [p, q] of [[-dx, x1 - b[0]], [dx, b[2] - x1], [-dy, y1 - b[1]], [dy, b[3] - y1]]) {
+        if (p === 0) { if (q < 0) return false; continue; }
+        const t = q / p;
+        if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+      }
+      return true;
+    }
+    // the layout leaves this much more room around each name than drawing needs, so the drift never closes it
+    const CN_SLACK = 3;
+    function cnPlaceLabels(pts, segs, bounds, prev, slack = 0, upgrade = false) {
+      const spotCount = CN_SMALL_NOW ? CN_SPOTS.length : 32; // the furthest ring only on narrow pages
+      const G = CN_GRAPH, placed = [], out = new Array(G.nodes.length);
+      const order = [...G.nodes].sort((p, q) => ({ topic: 0, lesson: 1, section: 2 }[p.kind] - { topic: 0, lesson: 1, section: 2 }[q.kind]));
+      order.forEach(n => {
+        const [x, y] = pts[n.i];
+        const box = (s) => {
+          const [dx, dy, anchor] = cnSpot(CN_SPOTS[s], n.core), lx = x + dx, ly = y + dy;
+          const x0 = anchor === "start" ? lx : anchor === "end" ? lx - n.w : lx - n.w / 2;
+          return { s, lx, ly, anchor, b: [x0 - 5 - slack, ly - CN_HALF_H - 4 - slack, x0 + n.w + 5 + slack, ly + CN_HALF_H + 4 + slack] };
+        };
+        const cost = ({ b }, limit = Infinity) => {
+          let c = 0;
+          if (b[0] < bounds[0] || b[2] > bounds[2] || b[1] < bounds[1] || b[3] > bounds[3]) c += 5;
+          for (const s of segs) if (cnSegBox(s[0], s[1], s[2], s[3], b) && (c += 3) >= limit) return c;
+          for (const m of G.nodes) {
+            const [mx, my] = pts[m.i], qx = Math.max(b[0], Math.min(mx, b[2])), qy = Math.max(b[1], Math.min(my, b[3]));
+            if (Math.hypot(qx - mx, qy - my) < m.core + 3 && (c += 3) >= limit) return c;
+          }
+          for (const o of placed) if (!(b[2] < o[0] || o[2] < b[0] || b[3] < o[1] || o[3] < b[1]) && (c += 4) >= limit) return c;
+          return c;
+        };
+        // keep last frame's spot while it is still clear, so names don't flicker as the stars drift
+        let best = prev && prev[n.i] != null ? box(prev[n.i]) : null, bestCost = best ? cost(best) : Infinity;
+        // while laying out, a name may still move closer to its star when a nearer spot is clear
+        if (upgrade && !CN_SMALL_NOW && best) for (let s = 0; s < best.s; s++) { const c = box(s); if (!cost(c, 1)) { best = c; bestCost = 0; break; } }
+        if (bestCost > 0) for (let s = 0; s < spotCount; s++) {
+          const c = box(s), k = cost(c, bestCost);
+          if (k < bestCost) { best = c; bestCost = k; if (!k) break; }
+        }
+        placed.push(best.b);
+        best.k = bestCost;
+        out[n.i] = best;
+      });
+      return out;
+    }
+
+    // ── the drawn pieces, ported from soteras.dev's components/ascension/art.tsx ──
+    function CnDefs() {
+      const stop = (o, c, a = 1) => <stop key={o} offset={o} stopColor={c} stopOpacity={a} />;
+      const t = CN_VIOLET;
+      return (
+        <defs>
+          <radialGradient id="cn-disc">{[stop(0, "#3a4050"), stop(0.62, "#232833"), stop(0.68, t.band), stop(0.9, t.band, 0.95), stop(1, t.lo)]}</radialGradient>
+          <linearGradient id="cn-rim" x1="0" y1="1" x2="1" y2="0">{[stop(0, t.lo), stop(0.45, t.mid), stop(0.85, t.hi), stop(1, t.mid)]}</linearGradient>
+          <radialGradient id="cn-glow-violet">{[stop(0.55, t.glow, 0.5), stop(0.72, t.glow, 0.2), stop(1, t.glow, 0)]}</radialGradient>
+          <radialGradient id="cn-glow-white">{[stop(0, "#ffffff", 0.95), stop(0.28, "#cfe2ff", 0.6), stop(0.62, "#7fa8ee", 0.2), stop(1, "#7fa8ee", 0)]}</radialGradient>
+          <radialGradient id="cn-sealed">{[stop(0, "#10161d", 0.98), stop(0.5, "#19222b", 0.92), stop(0.78, "#1d2731", 0.55), stop(1, "#1d2731", 0)]}</radialGradient>
+          <radialGradient id="cn-well">{[stop(0, "#2e3a63", 0), stop(0.6, "#2e3a63", 0.04), stop(0.72, "#2a3657", 0.42), stop(0.94, "#2a3657", 0.28), stop(1, "#2a3657", 0)]}</radialGradient>
+          <linearGradient id="cn-flare-soft">{[stop(0, "#8d94ff", 0), stop(0.32, "#97a6ff", 0.35), stop(0.5, "#e4ebff", 0.75), stop(0.68, "#97a6ff", 0.35), stop(1, "#8d94ff", 0)]}</linearGradient>
+          <linearGradient id="cn-flare-core">{[stop(0, "#ffffff", 0), stop(0.3, "#e6eeff", 0.55), stop(0.5, "#ffffff", 1), stop(0.7, "#e6eeff", 0.55), stop(1, "#ffffff", 0)]}</linearGradient>
+        </defs>
+      );
+    }
+
+    /** A topic with lessons: the violet medallion with an open-book emblem (art.tsx Medallion). */
+    function CnMedallion({ spin = 0 }) {
+      const R = CN_R, t = CN_VIOLET, ink = "#eef3fb", hole = "#232833";
+      return (
+        <>
+          <circle r={R * 1.55} fill="url(#cn-glow-violet)" />
+          <circle r={R} fill="url(#cn-disc)" />
+          <circle r={R * 0.69} fill="none" stroke={t.mid} strokeWidth="0.8" opacity="0.5" />
+          <g transform={`rotate(${spin})`}>
+            <circle r={R * 0.95} fill="none" stroke="url(#cn-rim)" strokeWidth="3" />
+            <path d={cnArc(R * 0.96, -70, 10)} fill="none" stroke={t.hi} strokeWidth="2.6" strokeLinecap="round" />
+            <path d={cnArc(R * 1.05, -40, 5)} fill="none" stroke="#fff" strokeWidth="0.9" opacity="0.8" />
+            <path d={cnArc(R * 1.08, 130, 200)} fill="none" stroke={t.hi} strokeWidth="0.7" opacity="0.55" />
+          </g>
+          <circle r={R * 0.81} fill="none" stroke={t.hi} strokeWidth="2.6" strokeLinecap="round" strokeDasharray="0.1 6.5" opacity="0.95" />
+          <g transform="scale(0.9)">
+            <path d="M-18 -5C-11 -10 -4 -8 0 -4C4 -8 11 -10 18 -5V13C11 9 4 11 0 15C-4 11 -11 9 -18 13Z" fill={ink} />
+            <path d="M0 -3V14M-14 -1C-10 -3 -6 -2 -3 0M-14 4C-10 2 -6 3 -3 5M14 -1C10 -3 6 -2 3 0M14 4C10 2 6 3 3 5" fill="none" stroke={hole} strokeWidth="1.5" />
+            <path d="M0 -21L2.2 -15.2L8 -13L2.2 -10.8L0 -6L-2.2 -10.8L-8 -13L-2.2 -15.2Z" fill={ink} />
+          </g>
+        </>
+      );
+    }
+
+    /** A lesson: the small wheel of dots with violet arcs (art.tsx Sigil). */
+    function CnSigil() {
+      const R = CN_R, ink = CN_VIOLET.mid;
+      return (
+        <>
+          <circle r={R * 1.3} fill="url(#cn-glow-white)" opacity="0.28" />
+          {[[-150, -110], [-70, -30], [30, 70], [110, 150]].map(([a, b]) => (
+            <path key={a} d={cnArc(R * 0.95, a, b)} fill="none" stroke={ink} strokeWidth="3" strokeLinecap="round" strokeDasharray="0.1 5.5" opacity="0.95" />
+          ))}
+          <circle r={R * 0.66} fill="#5f6f97" opacity="0.38" />
+          {Array.from({ length: 22 }, (_, i) => {
+            const a = i * 360 / 22, p = cnPolar(R * 0.66, a);
+            return <circle key={i} cx={p[0].toFixed(1)} cy={p[1].toFixed(1)} r="2" fill="#fff" opacity={a > 20 && a < 160 ? 1 : 0.8} />;
+          })}
+          <path d={cnArc(R * 0.67, 40, 140)} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.85" />
+          <path d={Array.from({ length: 12 }, (_, i) => `M${cnPt(cnPolar(R * 0.17, i * 30))}L${cnPt(cnPolar(R * 0.45, i * 30))}`).join("")} stroke="#eef4ff" strokeWidth="1.8" strokeLinecap="round" />
+          <circle r="2.2" fill="#fff" />
+        </>
+      );
+    }
+
+    /** A topic with no lessons yet: dim and locked-looking (art.tsx Sealed). */
+    function CnSealed({ seed }) {
+      const R = CN_R, rnd = rmRng(seed);
+      const blot = "M" + Array.from({ length: 22 }, (_, i) => cnPt(cnPolar(R * (0.4 + rnd() * 0.18), i * 360 / 22))).join("L") + "Z";
+      return (
+        <g opacity="0.9">
+          <circle r={R * 0.74} fill="url(#cn-sealed)" />
+          <path d={blot} fill="#161e27" opacity="0.5" />
+          <circle r={R * 0.74} fill="none" stroke="#8193a4" strokeWidth="1.6" strokeDasharray="3 4" />
+          <circle r={R * 0.3} fill="none" stroke="#6f8496" strokeWidth="1.2" strokeDasharray="2 3" />
+        </g>
+      );
+    }
+
+    /** A section: a four-pointed star. */
+    function CnStar() {
+      return (
+        <>
+          <circle r="16" fill="url(#cn-glow-white)" opacity="0.55" />
+          <path d="M0 -10Q1.1 -1.1 10 0Q1.1 1.1 0 10Q-1.1 1.1 -10 0Q-1.1 -1.1 0 -10Z" fill="#eef4ff" />
+          <circle r="1.8" fill="#fff" />
+        </>
+      );
+    }
+
+    /** The bright crossing at the sky's centre (art.tsx Junction). */
+    function CnJunction() {
+      return (
+        <>
+          <circle r="22" fill="url(#cn-glow-white)" />
+          <circle cx="1.5" cy="2" r="6.5" fill="none" stroke="#e8f1ff" strokeWidth="1.6" />
+          <path d="M0 0H24M0 0H-24M0 0V22M0 0V-22" stroke="#fff" strokeWidth="1.4" strokeOpacity="0.75" strokeLinecap="round" />
+          <circle r="4" fill="#fff" />
+        </>
+      );
+    }
+
+    // the round reticle: a triple ring notched at the diagonals, four thorns and a lens flare
+    const CN_RET = CN_R * 1.6;
+    const CN_APERTURE = [0, 1, 2, 3].map(q => {
+      const c = -90 + q * 90, r = CN_RET * 0.82;
+      return `${q ? "L" : "M"}${cnPt(cnPolar(r, c - 32))}A${r} ${r} 0 0 1 ${cnPt(cnPolar(r, c + 32))}L${cnPt(cnPolar(CN_RET * 0.64, c + 38))}L${cnPt(cnPolar(CN_RET * 0.8, c + 54))}`;
+    }).join("") + "Z";
+    function CnReticle() {
+      const ring = (r, width, opacity) => <circle r={r} fill="none" stroke="#eaf2ff" strokeWidth={width} opacity={opacity} />;
+      return (
+        <>
+          <circle r={CN_RET * 0.95} fill="url(#cn-well)" />
+          {ring(CN_RET, 11, 0.09)}
+          {ring(CN_RET, 5, 0.15)}
+          {ring(CN_RET, 1.35, 0.95)}
+          {ring(CN_RET * 0.905, 0.9, 0.85)}
+          <path d={CN_APERTURE} fill="none" stroke="#a9c4f5" strokeWidth="5" opacity="0.2" strokeLinejoin="round" />
+          <path d={CN_APERTURE} fill="none" stroke="#f2f7ff" strokeWidth="1.15" />
+          {[45, 135, 225, 315].map(a => (
+            <g key={a} transform={`rotate(${a})`}>
+              <path d={RM_SPIKE + RM_LOZENGE} fill="none" stroke="#dce8ff" strokeWidth="4" strokeOpacity="0.2" strokeLinejoin="round" />
+              <path d={RM_SPIKE} fill="#eef4ff" />
+              <path d={RM_LOZENGE} fill="#f6f9ff" />
+              <path d="M45.5 0L50 -2.6L56 0L50 2.6Z" fill="#57689a" />
+              <circle cx="50.4" cy="0" r="1.2" fill="#fff" />
+            </g>
+          ))}
+          <g className="rm-flare">
+            <rect x="-115" y="-6" width="230" height="12" fill="url(#cn-flare-soft)" opacity="0.62" />
+            <rect x="-104" y="-0.8" width="208" height="1.6" fill="url(#cn-flare-core)" opacity="0.85" />
+            <circle r="14" fill="url(#cn-glow-white)" opacity="0.5" />
+          </g>
+        </>
+      );
+    }
+
+    const RM_SPINS = [-35, 60, 0, 140, -110, 20, 95, -70];
+    /** A star's art, by kind. Memoised: it never changes, only where it sits. */
+    const CnArt = React.memo(function CnArt({ node }) {
+      if (node.kind === "section") return <CnStar />;
+      if (node.kind === "lesson") return <g transform={`scale(${CN_SCALE.lesson})`}><CnSigil /></g>;
+      return <g transform={`scale(${CN_SCALE.topic})`}>{node.lit ? <CnMedallion spin={RM_SPINS[node.i % RM_SPINS.length]} /> : <CnSealed seed={11 + node.i} />}</g>;
+    });
+
+    // the chart floats: slow, long waves run across it, so neighbours move almost together and names stay clear
+    const CN_DRIFT_PX = 3, CN_WAVE = 2 * Math.PI / 2200; // amplitude, and one wave every 2200px
+    const cnDrift = (x, y, t) => [
+      CN_DRIFT_PX * Math.sin(t * 0.35 + x * CN_WAVE + y * CN_WAVE * 0.6),
+      CN_DRIFT_PX * Math.cos(t * 0.29 + y * CN_WAVE - x * CN_WAVE * 0.4),
+    ];
+
+    function Constellation({ go }) {
+      const G = CN_GRAPH;
+      const box = React.useRef(null), svg = React.useRef(null), els = React.useRef({});
+      const S = React.useRef(null);                     // the simulation
+      const labels = React.useRef(null);                // last frame's label spots
+      const drag = React.useRef(null);
+      const pointer = React.useRef("mouse");
+      const [, setFrame] = useState(0);
+      const [size, setSize] = useState(null);
+      const [aim, setAim] = useState(null);
+      const [paused, setPaused] = useState(false);
+      const t = React.useRef(0);
+      const moving = !paused && !RM_CALM;
+
+      // lay out for the page's width, and again whenever that changes
+      React.useEffect(() => {
+        let last = 0;
+        const fit = () => {
+          const w = Math.round(box.current.clientWidth);
+          if (!w || Math.abs(w - last) < 8) return;
+          last = w;
+          // a few starting arrangements, in order, until one leaves every name clear
+          let best = null;
+          // (then with the narrow page's smaller names), within about a second and a half; failing
+          // that, the arrangement with the fewest names in the way
+          const until = performance.now() + 1500;
+          search: for (const small of [false, true]) for (const seed of [31337, 2026, 7, 99, 1, 4242, 1234]) {
+            const s = cnSettle(w, seed, small);
+            if (!best || s.clear || s.bad < best.bad) best = s;
+            if (s.clear || performance.now() > until) break search;
+          }
+          S.current = best;
+          labels.current = best.spots; // start from the spots the layout cleared
+          setSize({ w, h: S.current.height });
+        };
+        fit();
+        const ro = new ResizeObserver(fit);
+        ro.observe(box.current);
+        return () => ro.disconnect();
+      }, []);
+
+      // the animation: the simulation while it is still settling (after a drag), and the drift
+      React.useEffect(() => {
+        if (!size) return;
+        let raf, prev = performance.now(), seen = true;
+        const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
+        io.observe(box.current);
+        const tick = (now) => {
+          const dt = Math.min(0.1, (now - prev) / 1000);
+          prev = now;
+          const s = S.current, settling = s.alpha > 0.004;
+          if (settling) {
+            cnTick(s, 0, s.height);
+            if (s.alpha <= 0.004 && !drag.current) { cnRelax(s, 120, 0, s.height); labels.current = s.spots; } // after a drag, make room for every name again
+          }
+          if (moving) t.current += dt;
+          if (seen && (settling || moving)) setFrame(f => f + 1);
+          raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        return () => { cancelAnimationFrame(raf); io.disconnect(); };
+      }, [size, moving]);
+
+      const open = (n) => {
+        if (n.kind === "lesson") go(n.lesson);
+        else if (n.kind === "section") go(n.lesson, n.head);
+      };
+
+      // where each star is drawn this frame
+      const pts = S.current ? S.current.sim.map((p, i) => {
+        if (!moving || p.fixed) return [p.x, p.y];
+        const [dx, dy] = cnDrift(p.x, p.y, t.current);
+        return [p.x + dx, p.y + dy];
+      }) : [];
+      const segs = S.current ? cnSegments(pts) : [];
+      const spots = S.current ? cnPlaceLabels(pts, cnFlat(segs).filter(Boolean), [2, 2, size.w - 2, size.h - 2], labels.current) : [];
+      labels.current = spots.map(s => s && s.s);
+
+      // ── pointer: hover aims, a click opens, a drag moves the star (its neighbours follow) ──
+      const toChart = (e) => { const r = svg.current.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      const onDown = (n, e) => {
+        pointer.current = e.pointerType;
+        e.stopPropagation();
+        svg.current.setPointerCapture(e.pointerId);
+        drag.current = { n, from: toChart(e), moved: false };
+      };
+      const onMove = (e) => {
+        const d = drag.current;
+        if (!d) return;
+        const [x, y] = toChart(e);
+        if (!d.moved && Math.hypot(x - d.from[0], y - d.from[1]) < 5) return;
+        d.moved = true;
+        const p = S.current.sim[d.n.i];
+        p.fixed = true;
+        p.x = Math.max(CN_PAD, Math.min(size.w - CN_PAD, x));
+        p.y = Math.max(CN_PAD, Math.min(size.h - CN_PAD, y));
+        S.current.alpha = Math.max(S.current.alpha, 0.3);
+        if (aim !== d.n.id) setAim(d.n.id);
+      };
+      const onUp = () => {
+        const d = drag.current;
+        drag.current = null;
+        if (!d) return;
+        if (d.moved) { S.current.sim[d.n.i].fixed = false; return; }
+        // a first tap aims (touch has no hover); a click on an aimed or hovered star opens it
+        if (d.n.kind === "topic" || (pointer.current !== "mouse" && aim !== d.n.id)) setAim(d.n.id);
+        else open(d.n);
+      };
+      const onKey = (n, e) => {
+        if (e.key === "Escape") { e.preventDefault(); setAim(null); return; }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); n.kind === "topic" ? setAim(n.id) : open(n); return; }
+        const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+        if (!dir) return;
+        e.preventDefault();
+        const from = pts[n.i];
+        let best = Infinity, next = null;
+        G.nodes.forEach(m => {
+          const dx = pts[m.i][0] - from[0], dy = pts[m.i][1] - from[1];
+          const along = dx * dir[0] + dy * dir[1], score = along + Math.abs(dx * dir[1] - dy * dir[0]) * 1.6;
+          if (m !== n && along > 8 && score < best) { best = score; next = m; }
+        });
+        if (next) { setAim(next.id); els.current[next.id]?.focus({ preventScroll: true }); }
+      };
+
+      const aimed = aim ? G.byId[aim] : null;
+      const lineage = aimed ? rmLineage(aimed.topic) : null;
+      const hot = G.links.map(l => cnHot(aimed, l, lineage));
+      // what stays bright while a star is aimed: the star, and everything on its path
+      const near = new Set(aimed ? [aimed.id] : []);
+      G.links.forEach((l, i) => { if (hot[i]) { near.add(l.a); near.add(l.b); } });
+      const dim = (id) => aimed && !near.has(id);
+
+      const lessonsOf = (id) => G.nodes.filter(n => n.kind === "lesson" && n.topic === id);
+      const sectionsOf = (id) => G.nodes.filter(n => n.kind === "section" && n.lesson === id);
+      const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+      const link = (n, text) => <button key={n.id} className="cn-link" onClick={() => open(n)}>{text || n.label}</button>;
+
+      let info;
+      if (!aimed) {
+        info = (
+          <>
+            <p><span className="cn-info-title">The constellation</span><span className="cn-info-kind">{plural(G.count("topic"), "topic")} · {plural(G.count("lesson"), "lesson")} · {plural(G.count("section"), "section")}</span></p>
+            <p>Hover a star to trace its path back to Arrays &amp; Hashing. Click a lesson or section to open it, or drag a star to move it.</p>
+          </>
+        );
+      } else if (aimed.kind === "topic") {
+        const ls = lessonsOf(aimed.id), parents = RM_PARENTS[aimed.id] || [];
+        info = (
+          <>
+            <p><span className="cn-info-title">{aimed.label}</span><span className="cn-info-kind">{ls.length ? `topic · ${plural(ls.length, "lesson")}` : "topic · no lessons yet"}</span></p>
+            <p>{parents.length ? `Builds on ${parents.map(p => rmTopic(p).label).join(", ")}.` : "The root: everything else builds on it."}
+              {ls.length > 0 && <> Lessons: {ls.map(l => link(l))}</>}</p>
+          </>
+        );
+      } else if (aimed.kind === "lesson") {
+        info = (
+          <>
+            <p><span className="cn-info-title">{aimed.label}</span><span className="cn-info-kind">lesson · {rmTopic(aimed.topic).label} · {aimed.tag}</span></p>
+            <p>{link(aimed, "Open the lesson →")} <span className="cn-info-dim">Jump to:</span> {sectionsOf(aimed.id).map(s => link(s))}</p>
+          </>
+        );
+      } else {
+        const lesson = G.byId[aimed.lesson];
+        info = (
+          <>
+            <p><span className="cn-info-title">{aimed.head}</span><span className="cn-info-kind">section · {lesson.label} · {rmTopic(aimed.topic).label}</span></p>
+            <p>{link(aimed, `Open ${lesson.label} at this section →`)}</p>
+          </>
+        );
+      }
+
+      const icon = (art, s = 0.42) => (
+        <svg viewBox="-24 -24 48 48" width="24" height="24" aria-hidden="true" focusable="false"><g transform={`scale(${s})`}>{art}</g></svg>
+      );
+      const rp = aimed ? pts[aimed.i] : null;
+      const rs = aimed ? { topic: 0.6, lesson: 0.48, section: 0.36 }[aimed.kind] : 1;
+
+      return (
+        <div style={UF.wrapper}>
+          <div style={{ maxWidth: 1180, margin: "0 auto" }}>
+            <div style={{ ...UF.header, marginBottom: "1rem" }}>
+              <div style={UF.tag}>DSA NOTES · NEETCODE ROADMAP</div>
+              <h1 style={UF.h1}>Constellation</h1>
+              <p style={UF.subtitle}>Every topic, lesson and section as one star chart. The Roadmap tab keeps the tree view.</p>
+            </div>
+          </div>
+
+          {/* the text above and the chart are one hover area, so the links above stay in reach */}
+          <div className={`cn-graph${moving ? " rm-motion" : ""}`} onPointerLeave={(e) => { if (e.pointerType === "mouse" && !drag.current) setAim(null); }}>
+            <div className="cn-info" aria-live="polite">{info}</div>
+            <div ref={box} className="cn-box">
+              {size && (
+                <svg ref={svg} className={S.current.small ? "cn-small" : undefined} width={size.w} height={size.h} viewBox={`0 0 ${size.w} ${size.h}`} role="group"
+                  aria-label={`DSA constellation: ${G.count("topic")} topics, ${G.count("lesson")} lessons, ${G.count("section")} sections. Arrow keys move between stars.`}
+                  onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+                  onPointerDown={(e) => { pointer.current = e.pointerType; }}
+                  onClick={(e) => { if (e.target === svg.current) setAim(null); }}>
+                  <RmDefs />
+                  <CnDefs />
+                  {/* links: faint to empty topics, beams elsewhere, the aimed path on top */}
+                  <g aria-hidden="true">
+                    {G.links.map((l, i) => {
+                      const s = segs[i];
+                      if (!s || hot[i]) return null;
+                      if (!l.lit) return <path key={l.i} d={`M${cnPt(s[0])}L${cnPt(s[1])}`} fill="none" stroke="#bfd4ee" strokeWidth="1.25"
+                        strokeOpacity={aimed ? 0.15 : 0.42} strokeDasharray="26 2 9 1.5 40 2.5" />;
+                      return <g key={l.i} opacity={aimed ? 0.3 : 1}><RmBeam pts={s} /></g>;
+                    })}
+                    <g className="rm-beams" opacity={aimed ? 0.4 : 1}>
+                      {[["a", 101, 13], ["b", 977, 29]].map(([k, s0, ds]) => (
+                        <g key={k} className={`rm-shimmer rm-shimmer-${k}`}>
+                          {G.links.map((l, i) => segs[i] && l.lit && <RmBeads key={l.i} pts={segs[i]} seed={s0 + i * ds} />)}
+                        </g>
+                      ))}
+                    </g>
+                    {G.links.map((l, i) => segs[i] && hot[i] && (l.lit ? <RmBeam key={l.i} pts={segs[i]} hot /> :
+                      <path key={l.i} d={`M${cnPt(segs[i][0])}L${cnPt(segs[i][1])}`} fill="none" stroke="#e6f0ff" strokeWidth="2" strokeDasharray="7 4" className="rm-march" />))}
+                  </g>
+                  {G.nodes.map(n => {
+                    const on = aim === n.id;
+                    const what = n.kind === "topic"
+                      ? `${n.label} topic: ${n.lit ? plural(lessonsOf(n.id).length, "lesson") : "no lessons yet"}`
+                      : n.kind === "lesson" ? `${n.label} lesson: open it` : `${n.head}, in ${G.byId[n.lesson].label}: open it there`;
+                    return (
+                      <g key={n.id} ref={(el) => { els.current[n.id] = el; }} className="rm-node cn-node" role="button" aria-label={what}
+                        tabIndex={(aim ?? G.nodes[0].id) === n.id ? 0 : -1} data-cn-r={n.core}
+                        transform={`translate(${cnPt(pts[n.i])})`} opacity={dim(n.id) ? 0.4 : 1}
+                        onPointerEnter={(e) => e.pointerType === "mouse" && !drag.current && setAim(n.id)}
+                        onPointerDown={(e) => onDown(n, e)}
+                        onFocus={() => setAim(n.id)}
+                        onKeyDown={(e) => onKey(n, e)}>
+                        <circle r={n.core + 7} fill="transparent" />
+                        <circle r={n.core + 7} className="rm-focus" fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="5 4" />
+                        {on && <circle r={n.core * 2.1} fill="url(#cn-glow-white)" fillOpacity="0.6" />}
+                        <CnArt node={n} />
+                      </g>
+                    );
+                  })}
+                  <g aria-hidden="true">
+                    {G.nodes.map(n => {
+                      const s = spots[n.i];
+                      return (
+                        <text key={n.id} x={s.lx.toFixed(1)} y={s.ly.toFixed(1)} textAnchor={s.anchor} dominantBaseline="central"
+                          className={`cn-label cn-label-${n.kind}${n.kind === "topic" && !n.lit ? " cn-label-sealed" : ""}`}
+                          fontWeight={aim === n.id ? 700 : undefined} opacity={dim(n.id) ? 0.45 : 1}>{n.label}</text>
+                      );
+                    })}
+                  </g>
+                  {/* the reticle glides from star to star */}
+                  {rp && (
+                    <g className="rm-reticle cn-reticle" aria-hidden="true" style={{ transform: `translate(${rp[0].toFixed(1)}px, ${rp[1].toFixed(1)}px) scale(${rs})` }}>
+                      <g key={aim} className="rm-arrive"><CnReticle /></g>
+                    </g>
+                  )}
+                </svg>
+              )}
+            </div>
+            <ul className="cn-key">
+              <li>{icon(<CnMedallion />)}topic with lessons</li>
+              <li>{icon(<CnSealed seed={11} />)}no lessons yet</li>
+              <li>{icon(<CnSigil />, 0.5)}lesson</li>
+              <li>{icon(<CnStar />, 1)}section</li>
+              {!RM_CALM && <li><button className="cn-link" aria-pressed={!paused} onClick={() => setPaused(p => !p)}>Motion: {paused ? "off" : "on"}</button></li>}
+            </ul>
+          </div>
+
+          {/* everything at once, for phones and for skimming */}
+          <div style={{ maxWidth: 1180, margin: "0 auto" }}>
+            <details className="cn-list">
+              <summary>Everything as a list</summary>
+              <ul>
+                {G.nodes.filter(n => n.kind === "topic" && n.lit).map(t => (
+                  <li key={t.id}>
+                    <span className="cn-list-topic">{t.label}</span>
+                    <ul>
+                      {lessonsOf(t.id).map(l => (
+                        <li key={l.id}>
+                          <button className="cn-list-link" onClick={() => open(l)}>{l.label}</button>
+                          <ul>{sectionsOf(l.id).map(s => <li key={s.id}><button className="cn-list-link" onClick={() => open(s)}>{s.head}</button></li>)}</ul>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+              <p>No lessons yet: {G.nodes.filter(n => n.kind === "topic" && !n.lit).map(t => t.label).join(", ")}.</p>
+            </details>
           </div>
         </div>
       );
