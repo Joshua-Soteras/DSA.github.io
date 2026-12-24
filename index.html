@@ -66,6 +66,75 @@
     button:focus-visible, input:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
     a.home { color: #9fb2bf; text-decoration: none; transition: color .15s; }
     a.home:hover { color: var(--glow); }
+
+    /* ── Roadmap: the Ascension Grid from soteras.dev (components/ascension/, globals.css) ──
+       The window is opaque, like the lesson cards, so the sky never shows through the text. */
+    .rm-window {
+      position: relative;
+      border: 1px solid rgba(220, 230, 238, 0.24);
+      background:
+        radial-gradient(circle, rgba(220, 230, 238, 0.055) 0.8px, transparent 1.3px) 0 0 / 7px 7px,
+        linear-gradient(180deg, #17242d, #0c161c);
+      box-shadow: inset 0 0 0 4px rgba(10, 18, 22, 0.4), inset 0 0 0 5px rgba(220, 230, 238, 0.17),
+        0 10px 30px -16px rgba(0, 0, 0, 0.55);
+    }
+    .rm-corner { position: absolute; width: 46px; height: 46px; pointer-events: none; stroke: currentColor; color: rgba(220, 230, 238, 0.52); z-index: 2; }
+    .rm-leaf { fill: currentColor; }
+    .rm-band {
+      position: relative; z-index: 1; min-height: 92px; padding: 14px 56px 12px; font-size: 12.5px; line-height: 1.6;
+      background: #0b141a; border-bottom: 1px solid rgba(220, 232, 245, 0.18); color: #c0ced8;
+    }
+    .rm-band-title { font-family: 'Cinzel', serif; font-size: 16px; font-weight: 700; letter-spacing: 0.1em; color: #a8d0ff; margin-right: 12px; }
+    .rm-band-kind { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: #9fb2bf; }
+    .rm-chip {
+      font: inherit; font-size: 11px; cursor: pointer; margin: 2px 6px 2px 0; padding: 1px 8px;
+      border: 1px solid rgba(220, 230, 238, 0.28); background: #0f1c22; color: #dce6ee;
+    }
+    .rm-chip:hover { border-color: #a8d0ff; color: #fff; }
+    .rm-back {
+      font: inherit; font-size: 12px; cursor: pointer; margin-bottom: 6px; padding: 4px 12px;
+      border: 1px solid rgba(170, 200, 255, 0.45); background: #13243a; color: #a8d0ff;
+    }
+    .rm-back:hover { color: #fff; border-color: #a8d0ff; }
+    .rm-stage {
+      position: relative; overflow-x: auto;
+      background: radial-gradient(ellipse 55% 60% at 50% 45%, rgba(104, 126, 143, 0.2), rgba(104, 126, 143, 0.06) 55%, transparent 78%);
+    }
+    .rm-stage > svg { display: block; width: 100%; min-width: 760px; height: auto; }
+    .rm-crest { opacity: 0.08; }
+    .rm-shimmer { mix-blend-mode: plus-lighter; }
+    .rm-shimmer-a { opacity: 0.75; }
+    .rm-shimmer-b { opacity: 0.35; }
+    .rm-motion .rm-shimmer-a { animation: rm-shimmer 2.6s ease-in-out infinite alternate; }
+    .rm-motion .rm-shimmer-b { animation: rm-shimmer 2.6s ease-in-out -2.6s infinite alternate; }
+    @keyframes rm-shimmer { from { opacity: 0.12; } to { opacity: 1; } }
+    .rm-beams { transition: opacity 0.2s; }
+    .rm-node { cursor: pointer; outline: none; }
+    .rm-focus { opacity: 0; }
+    .rm-node:focus-visible .rm-focus { opacity: 1; }
+    .rm-reticle { pointer-events: none; }
+    .rm-motion .rm-reticle { transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.25, 1); }
+    .rm-motion .rm-arrive { animation: rm-arrive 0.32s ease-out; }
+    @keyframes rm-arrive { from { transform: scale(1.18); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .rm-flare { mix-blend-mode: plus-lighter; }
+    .rm-motion .rm-flare { animation: rm-flare 3.2s ease-in-out infinite; }
+    @keyframes rm-flare { 0%, 100% { opacity: 0.68; } 50% { opacity: 1; } }
+    /* the path back to the root marches, like NeetCode's dashed route */
+    .rm-motion .rm-march { animation: rm-march 0.9s linear infinite; }
+    @keyframes rm-march { to { stroke-dashoffset: -22; } }
+    .rm-motion .rm-enter { animation: rm-enter 0.35s ease-out; }
+    @keyframes rm-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .rm-foot {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 22px;
+      padding: 10px 52px 14px; font-size: 10.5px; color: #9fb2bf; border-top: 1px solid rgba(220, 232, 245, 0.14); background: #0b141a;
+    }
+    .rm-foot li { display: flex; align-items: center; gap: 7px; list-style: none; }
+    .rm-key { width: 22px; height: 11px; border-radius: 3px; }
+    .rm-key-lit { border: 2px solid #b4abe8; background: #2b2f3d; }
+    .rm-key-sealed { border: 1px dashed #56697a; background: #111920; }
+    .rm-key-path { height: 0; border-top: 2px dashed #e6f0ff; border-radius: 0; }
+    @media (max-width: 640px) { .rm-band { padding: 12px 20px 10px; } .rm-foot { padding: 10px 16px 14px; } }
+    .rm-pause { font: inherit; cursor: pointer; padding: 3px 10px; border: 1px solid rgba(220, 232, 245, 0.3); background: transparent; color: #dce6ee; }
   </style>
 </head>
 <body>
@@ -122,15 +191,19 @@
     // To add a new visualizer: define the component below, then add one entry here.
     // ─────────────────────────────────────────────────────────────────────────────
 
+    // `area` files a lesson under a roadmap topic (an id from RM_TOPICS below): it shows up as a
+    // note in that topic's sub-tree.
     const TOPICS = [
-      { id: "decimal-to-binary", label: "Decimal → Binary", tag: "Conversion", component: () => <DecimalToBinary /> },
-      { id: "twos-complement", label: "Two's Complement", tag: "Binary", component: () => <TwosComplement /> },
-      { id: "union-find", label: "Union-Find",    tag: "LC 684",  component: () => <UnionFindVisualizer /> },
-      { id: "bit-ops",    label: "Bit Operations", tag: "Python",  component: () => <BitOps /> },
-      // { id: "two-pointers", label: "Two Pointers", tag: "LC 15", component: () => <TwoPointers /> },
+      { id: "roadmap", label: "Roadmap", tag: "18 topics", component: (p) => <Roadmap {...p} /> },
+      { id: "decimal-to-binary", label: "Decimal → Binary", tag: "Conversion", area: "bit", component: () => <DecimalToBinary /> },
+      { id: "twos-complement", label: "Two's Complement", tag: "Binary", area: "bit", component: () => <TwosComplement /> },
+      { id: "union-find", label: "Union-Find",    tag: "LC 684",  area: "graphs", component: () => <UnionFindVisualizer /> },
+      { id: "bit-ops",    label: "Bit Operations", tag: "Python",  area: "bit", component: () => <BitOps /> },
+      { id: "ll-sentinels", label: "Sentinel Nodes", tag: "Python", area: "linked-list", component: () => <LinkedListSentinels /> },
+      // { id: "two-pointers", label: "Two Pointers", tag: "LC 15", area: "two-pointers", component: () => <TwoPointers /> },
     ];
 
-    const DEFAULT_TOPIC_ID = "twos-complement";
+    const DEFAULT_TOPIC_ID = "roadmap";
 
     // ─────────────────────────────────────────────────────────────────────────────
     // NAV SHELL
@@ -202,14 +275,413 @@
     }
 
     function App() {
-      const [active, setActive] = useState(DEFAULT_TOPIC_ID);
+      const [active, setActiveTab] = useState(DEFAULT_TOPIC_ID);
+      // the roadmap topic whose sub-tree is open; kept here so coming back from a lesson returns to it
+      const [focus, setFocus] = useState(null);
       const topic = TOPICS.find(t => t.id === active);
       const View = topic.component;
+      const go = (id) => {
+        if (id === "roadmap" && active === "roadmap") setFocus(null); // the Roadmap tab again: back to the overview
+        setActiveTab(id);
+        window.scrollTo(0, 0);
+      };
       return (
         <>
-          <Nav active={active} onChange={setActive} />
-          <View />
+          <Nav active={active} onChange={go} />
+          <View go={go} focus={focus} setFocus={setFocus} />
         </>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────────
+    // ROADMAP — NeetCode's topic tree, drawn as the Ascension Grid from soteras.dev
+    // Cards are NeetCode-shaped (a name and a bar); the bar shows how many notes a topic has.
+    // Hovering a topic lights its path back to the root; clicking opens its sub-tree of notes.
+    // ─────────────────────────────────────────────────────────────────────────────
+
+    const RM_W = 180, RM_H = 66;       // a topic card
+    const RM_NOTE_W = 230;             // a note card in a sub-tree
+    const RM_ROW = 128, RM_TOP = 70;   // row spacing, and the first row's centre
+    const RM_CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // In NeetCode's order, top to bottom. x is the card's centre in a drawing 1140 wide.
+    const RM_TOPICS = [
+      { id: "arrays",         label: "Arrays & Hashing",     x: 0,    row: 0 },
+      { id: "two-pointers",   label: "Two Pointers",         x: -225, row: 1 },
+      { id: "stack",          label: "Stack",                x: 225,  row: 1 },
+      { id: "linked-list",    label: "Linked List",          x: -300, row: 2 },
+      { id: "binary-search",  label: "Binary Search",        x: 0,    row: 2 },
+      { id: "sliding-window", label: "Sliding Window",       x: 300,  row: 2 },
+      { id: "trees",          label: "Trees",                x: 0,    row: 3 },
+      { id: "tries",          label: "Tries",                x: -300, row: 4 },
+      { id: "heap",           label: "Heap / Priority Queue", x: 0,   row: 4 },
+      { id: "backtracking",   label: "Backtracking",         x: 300,  row: 4 },
+      { id: "intervals",      label: "Intervals",            x: -450, row: 5 },
+      { id: "greedy",         label: "Greedy",               x: -225, row: 5 },
+      { id: "graphs",         label: "Graphs",               x: 225,  row: 5 },
+      { id: "dp-1d",          label: "1-D DP",               x: 450,  row: 5 },
+      { id: "adv-graphs",     label: "Advanced Graphs",      x: 0,    row: 6 },
+      { id: "dp-2d",          label: "2-D DP",               x: 225,  row: 6 },
+      { id: "bit",            label: "Bit Manipulation",     x: 450,  row: 6 },
+      { id: "math",           label: "Math & Geometry",      x: 450,  row: 7 },
+    ];
+    // prerequisite → topic, as on neetcode.io/roadmap
+    const RM_EDGES = [
+      ["arrays", "two-pointers"], ["arrays", "stack"],
+      ["two-pointers", "linked-list"], ["two-pointers", "binary-search"], ["two-pointers", "sliding-window"],
+      ["linked-list", "trees"], ["binary-search", "trees"],
+      ["trees", "tries"], ["trees", "heap"], ["trees", "backtracking"],
+      ["heap", "intervals"], ["heap", "greedy"], ["heap", "adv-graphs"],
+      ["backtracking", "graphs"], ["backtracking", "dp-1d"],
+      ["graphs", "adv-graphs"], ["graphs", "dp-2d"],
+      ["dp-1d", "dp-2d"], ["dp-1d", "bit"],
+      ["bit", "math"],
+    ];
+
+    const RM_POS = Object.fromEntries(RM_TOPICS.map(t => [t.id, [t.x, RM_TOP + t.row * RM_ROW]]));
+    const RM_PARENTS = {}, RM_CHILDREN = {};
+    RM_EDGES.forEach(([u, v]) => {
+      (RM_PARENTS[v] = RM_PARENTS[v] || []).push(u);
+      (RM_CHILDREN[u] = RM_CHILDREN[u] || []).push(v);
+    });
+    const RM_VIEW_H = RM_TOP + 7 * RM_ROW + RM_H / 2 + 46;
+    const rmTopic = (id) => RM_TOPICS.find(t => t.id === id);
+    const rmNotes = (id) => TOPICS.filter(t => t.area === id);
+    /** The topic and everything it builds on, back to Arrays & Hashing. */
+    function rmLineage(id) {
+      const seen = new Set([id]), todo = [id];
+      while (todo.length) for (const p of RM_PARENTS[todo.pop()] || []) if (!seen.has(p)) { seen.add(p); todo.push(p); }
+      return seen;
+    }
+    /** A repeatable random sequence, so the shimmer is laid out the same way every time. */
+    const rmRng = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+    /** NeetCode's elbow connector: down from the parent, across just above the child, down into it. */
+    function rmElbow(a, b, ha = RM_H, hb = RM_H) {
+      const s = [a[0], a[1] + ha / 2], e = [b[0], b[1] - hb / 2];
+      if (Math.abs(s[0] - e[0]) < 1) return [s, e];
+      const my = e[1] - 30;
+      return [s, [s[0], my], [e[0], my], e];
+    }
+    /** A polyline with rounded corners. */
+    function rmD(pts, r = 12) {
+      let d = `M${pts[0][0]} ${pts[0][1]}`;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const [px, py] = pts[i - 1], [cx, cy] = pts[i], [nx, ny] = pts[i + 1];
+        const l1 = Math.hypot(cx - px, cy - py), l2 = Math.hypot(nx - cx, ny - cy);
+        const k = Math.min(r, l1 / 2, l2 / 2);
+        d += `L${cx - (cx - px) / l1 * k} ${cy - (cy - py) / l1 * k}Q${cx} ${cy} ${cx + (nx - cx) / l2 * k} ${cy + (ny - cy) / l2 * k}`;
+      }
+      const last = pts[pts.length - 1];
+      return d + `L${last[0]} ${last[1]}`;
+    }
+
+    // ── the drawn pieces (after components/ascension/art.tsx) ──
+    function RmDefs() {
+      const stop = (o, c, a = 1) => <stop key={o} offset={o} stopColor={c} stopOpacity={a} />;
+      return (
+        <defs>
+          <linearGradient id="rm-card-lit" x1="0" y1="0" x2="0" y2="1">{[stop(0, "#3a4050"), stop(0.55, "#2a2f3b"), stop(1, "#1e222c")]}</linearGradient>
+          <linearGradient id="rm-card-sealed" x1="0" y1="0" x2="0" y2="1">{[stop(0, "#141c24"), stop(1, "#0e151b")]}</linearGradient>
+          <linearGradient id="rm-rim" x1="0" y1="1" x2="1" y2="0">{[stop(0, "#6a6598"), stop(0.45, "#b4abe8"), stop(0.85, "#efeaff"), stop(1, "#b4abe8")]}</linearGradient>
+          <linearGradient id="rm-bar" x1="0" y1="0" x2="1" y2="0">{[stop(0, "#7fa8ee"), stop(0.6, "#cfe0ff"), stop(1, "#efeaff")]}</linearGradient>
+          <radialGradient id="rm-glow-violet">{[stop(0.5, "#b9adff", 0.42), stop(0.72, "#b9adff", 0.16), stop(1, "#b9adff", 0)]}</radialGradient>
+          <radialGradient id="rm-glow-white">{[stop(0, "#ffffff", 0.95), stop(0.28, "#cfe2ff", 0.6), stop(0.62, "#7fa8ee", 0.2), stop(1, "#7fa8ee", 0)]}</radialGradient>
+          <linearGradient id="rm-flare-soft">{[stop(0, "#8d94ff", 0), stop(0.32, "#97a6ff", 0.35), stop(0.5, "#e4ebff", 0.75), stop(0.68, "#97a6ff", 0.35), stop(1, "#8d94ff", 0)]}</linearGradient>
+          <linearGradient id="rm-flare-core">{[stop(0, "#ffffff", 0), stop(0.3, "#e6eeff", 0.55), stop(0.5, "#ffffff", 1), stop(0.7, "#e6eeff", 0.55), stop(1, "#ffffff", 0)]}</linearGradient>
+        </defs>
+      );
+    }
+
+    /** A link of light. `hot` ones are on the hovered topic's path, and march. */
+    function RmBeam({ pts, hot }) {
+      const d = rmD(pts);
+      const line = { d, fill: "none", strokeLinejoin: "round", strokeLinecap: "round" };
+      return (
+        <g>
+          <path {...line} stroke="#4d7fd6" strokeWidth={hot ? 20 : 13} strokeOpacity={hot ? 0.16 : 0.08} />
+          <path {...line} stroke="#6f9fec" strokeWidth={hot ? 10 : 7} strokeOpacity={hot ? 0.3 : 0.17} />
+          <path {...line} stroke="#a9c8fb" strokeWidth={hot ? 4.4 : 3.6} strokeOpacity={hot ? 0.7 : 0.4} />
+          <path {...line} stroke="#e6f0ff" strokeWidth={hot ? 2.3 : 1.6} strokeOpacity={hot ? 1 : 0.75}
+            strokeDasharray={hot ? "7 4" : undefined} className={hot ? "rm-march" : undefined} />
+        </g>
+      );
+    }
+
+    /** Bright knots along a beam; two sets cross-fade so the beams shimmer. */
+    function RmBeads({ pts, seed }) {
+      const rnd = rmRng(seed), out = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+        const len = Math.hypot(bx - ax, by - ay);
+        if (len < 34) continue;
+        const deg = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
+        for (let d = 14 + rnd() * 16; d < len - 14; d += 26 + rnd() * 32) {
+          const x = ax + (bx - ax) * d / len, y = ay + (by - ay) * d / len, rx = 4 + rnd() * 8;
+          const turn = `rotate(${deg.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})`;
+          out.push(
+            <g key={out.length}>
+              <ellipse cx={x} cy={y} rx={rx} ry={2.2 + rnd() * 2} fill="url(#rm-glow-white)" transform={turn} />
+              <ellipse cx={x} cy={y} rx={rx * 0.45} ry="1.1" fill="#fff" transform={turn} />
+            </g>
+          );
+        }
+      }
+      return <>{out}</>;
+    }
+
+    /** A NeetCode-shaped card in the grid's colours. `bars` notes light the bar; `tag` replaces it. */
+    function RmCard({ w = RM_W, h = RM_H, label, bars = 0, tag, lit, on }) {
+      const x0 = -w / 2 + 16, bw = w - 32, gap = 3;
+      const seg = bars ? (bw - gap * (bars - 1)) / bars : 0;
+      return (
+        <g>
+          {lit && <rect x={-w / 2 - 18} y={-h / 2 - 18} width={w + 36} height={h + 36} rx="28" fill="url(#rm-glow-violet)" opacity={on ? 1 : 0.55} />}
+          {on && <rect x={-w / 2 - 22} y={-h / 2 - 22} width={w + 44} height={h + 44} rx="30" fill="url(#rm-glow-white)" opacity="0.4" />}
+          <rect x={-w / 2} y={-h / 2} width={w} height={h} rx="12"
+            fill={lit ? "url(#rm-card-lit)" : "url(#rm-card-sealed)"}
+            stroke={lit ? "url(#rm-rim)" : on ? "#8aa0b2" : "#46596a"} strokeWidth={lit ? 2.2 : 1.2}
+            strokeDasharray={lit ? undefined : "3 4"} />
+          {lit && <rect x={-w / 2 + 4} y={-h / 2 + 4} width={w - 8} height={h - 8} rx="9" fill="none" stroke="#b4abe8" strokeWidth="0.7" opacity="0.35" />}
+          {lit && <path d={`M${-w / 2 + 14} ${-h / 2 + 0.6}H${-w / 2 + 58}`} stroke="#fff" strokeWidth="1.3" strokeLinecap="round" opacity="0.75" />}
+          <text y={tag || bars || !lit ? -6 : 5} textAnchor="middle" fontFamily="'Fira Code', monospace"
+            fontSize={label.length > 17 ? 12.5 : 14.5} fontWeight="600" fill={lit ? "#eef3fb" : on ? "#c0ced8" : "#8fa3b1"}>{label}</text>
+          {tag ? (
+            <text y="17" textAnchor="middle" fontFamily="'Fira Code', monospace" fontSize="11" fill="#a8d0ff">{tag}</text>
+          ) : (
+            <g>
+              <rect x={x0} y="12" width={bw} height="6" rx="3" fill="#0b1117" stroke="#2c3c4a" strokeWidth="0.7" />
+              {bars > 0 && <rect x={x0 - 2} y="9" width={bw + 4} height="12" rx="6" fill="#a9c8fb" opacity="0.14" />}
+              {Array.from({ length: bars }, (_, i) => (
+                <rect key={i} x={x0 + i * (seg + gap)} y="12" width={seg} height="6" rx="3" fill="url(#rm-bar)" />
+              ))}
+            </g>
+          )}
+          <rect x={-w / 2 - 6} y={-h / 2 - 6} width={w + 12} height={h + 12} rx="16" className="rm-focus" fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="5 4" />
+        </g>
+      );
+    }
+
+    // the reticle's thorns, from components/ascension/art.tsx
+    const RM_SPIKE = "M52 -2.3Q66 -.7 87 0Q66 .7 52 2.3Z";
+    const RM_LOZENGE = "M37 0Q46 -2.6 50 -7Q54 -2.6 65 0Q54 2.6 50 7Q46 2.6 37 0Z";
+
+    /** The targeting reticle, reshaped to frame a card: rings, four corner thorns, a lens flare. */
+    function RmReticle({ w, h }) {
+      const W2 = w / 2 + 11, H2 = h / 2 + 11;
+      const ring = (inset, width, opacity, r) => (
+        <rect x={-W2 + inset} y={-H2 + inset} width={2 * (W2 - inset)} height={2 * (H2 - inset)} rx={r}
+          fill="none" stroke="#eaf2ff" strokeWidth={width} opacity={opacity} />
+      );
+      return (
+        <>
+          {ring(0, 10, 0.08, 18)}
+          {ring(0, 1.35, 0.95, 18)}
+          {ring(5, 0.85, 0.6, 14)}
+          {[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => (
+            <g key={`${sx}${sy}`} transform={`translate(${sx * (W2 - 5)} ${sy * (H2 - 5)}) rotate(${Math.atan2(sy, sx) * 180 / Math.PI}) scale(0.6) translate(-37 0)`}>
+              <path d={RM_SPIKE + RM_LOZENGE} fill="none" stroke="#dce8ff" strokeWidth="4" strokeOpacity="0.2" strokeLinejoin="round" />
+              <path d={RM_SPIKE} fill="#eef4ff" />
+              <path d={RM_LOZENGE} fill="#f6f9ff" />
+              <path d="M45.5 0L50 -2.6L56 0L50 2.6Z" fill="#57689a" />
+              <circle cx="50.4" cy="0" r="1.2" fill="#fff" />
+            </g>
+          ))}
+          <g className="rm-flare" transform={`translate(0 ${H2})`}>
+            <rect x={-W2 - 46} y="-6" width={2 * W2 + 92} height="12" fill="url(#rm-flare-soft)" opacity="0.62" />
+            <rect x={-W2 - 34} y="-0.8" width={2 * W2 + 68} height="1.6" fill="url(#rm-flare-core)" opacity="0.85" />
+            <circle r="13" fill="url(#rm-glow-white)" opacity="0.5" />
+          </g>
+        </>
+      );
+    }
+
+    /** One corner flourish of the window (components/ArmsWindow.tsx); the others are mirror images. */
+    function RmCorner({ style }) {
+      return (
+        <svg viewBox="0 0 48 48" className="rm-corner" style={style} aria-hidden="true" focusable="false">
+          <path d="M9 9 H19 V19 H9 Z M11.5 11.5 H16.5 V16.5 H11.5 Z" fill="none" strokeWidth="0.8" />
+          <path d="M3 3 C13 0 21 2 24 7 C26 11 22 14 19.5 12 C18 10.5 19 8 21.5 9" fill="none" strokeWidth="1.1" />
+          <path d="M3 3 C0 13 2 21 7 24 C11 26 14 22 12 19.5 C10.5 18 8 19 9 21.5" fill="none" strokeWidth="1.1" />
+          <path d="M21 4 C27 2 31 7 36 4.5 C39 3 42 3 46 3.5 M4 21 C2 27 7 31 4.5 36 C3 39 3 42 3.5 46" fill="none" strokeWidth="0.8" />
+          <path className="rm-leaf" d="M3 3 C9 5 10.5 9 8.5 12 C6 10 3.5 7 3 3 Z M3 3 C5 9 9 10.5 12 8.5 C10 6 7 3.5 3 3 Z M24 4 C28 8 33 8 35 5 C31 5 28 3 24 4 Z M4 24 C8 28 8 33 5 35 C5 31 3 28 4 24 Z" />
+          <path className="rm-leaf" d="M28 9 h.01 M9 28 h.01 M40 6.5 h.01 M6.5 40 h.01" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+      );
+    }
+    const RM_CORNERS = [
+      { top: 0, left: 0 }, { top: 0, right: 0, transform: "scaleX(-1)" },
+      { bottom: 0, left: 0, transform: "scaleY(-1)" }, { bottom: 0, right: 0, transform: "scale(-1)" },
+    ];
+
+    /** A clickable card in the drawing: hover or focus aims the reticle at it, Enter/click opens it. */
+    function RmNode({ at, label, onAim, onOpen, children }) {
+      return (
+        <g className="rm-node" role="button" tabIndex={0} aria-label={label}
+          transform={`translate(${at[0]} ${at[1]})`}
+          onPointerEnter={(e) => e.pointerType === "mouse" && onAim()}
+          onFocus={onAim}
+          onClick={onOpen}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}>
+          {children}
+        </g>
+      );
+    }
+
+    function RmChips({ ids, onPick }) {
+      return ids.map(id => <button key={id} className="rm-chip" onClick={() => onPick(id)}>{rmTopic(id).label}</button>);
+    }
+
+    /** The whole tree. */
+    function RmOverview({ aim, setAim, open }) {
+      const lineage = aim ? rmLineage(aim) : null;
+      const links = RM_EDGES.map(([u, v], i) => ({ i, pts: rmElbow(RM_POS[u], RM_POS[v]), hot: !!lineage && lineage.has(u) && lineage.has(v) }));
+      const at = aim ? RM_POS[aim] : null;
+      return (
+        <svg viewBox={`-570 0 1140 ${RM_VIEW_H}`} role="group" aria-label="DSA roadmap: 18 topics in NeetCode's order">
+          <RmDefs />
+          <image className="rm-crest" href="assets/crests/pillars.svg" x="-540" y={RM_VIEW_H / 2 - 427} width="1080" height="855" aria-hidden="true" />
+          {/* calm beams first, then the hot path on top of them */}
+          <g className="rm-beams" opacity={lineage ? 0.3 : 1} aria-hidden="true">
+            {links.filter(l => !l.hot).map(l => <RmBeam key={l.i} pts={l.pts} />)}
+          </g>
+          <g aria-hidden="true">{links.filter(l => l.hot).map(l => <RmBeam key={l.i} pts={l.pts} hot />)}</g>
+          {/* the shimmer dims with the calm beams while a path is traced */}
+          <g className="rm-beams" opacity={lineage ? 0.45 : 1}>
+            <g className="rm-shimmer rm-shimmer-a" aria-hidden="true">{links.map(l => <RmBeads key={l.i} pts={l.pts} seed={101 + l.i * 13} />)}</g>
+          <g className="rm-shimmer rm-shimmer-b" aria-hidden="true">{links.map(l => <RmBeads key={l.i} pts={l.pts} seed={977 + l.i * 29} />)}</g>
+          </g>
+          {RM_TOPICS.map(t => {
+            const n = rmNotes(t.id).length;
+            return (
+              <RmNode key={t.id} at={RM_POS[t.id]} label={`${t.label}: ${n ? `${n} note${n > 1 ? "s" : ""}` : "no notes yet"}`}
+                onAim={() => setAim(t.id)} onOpen={() => open(t.id)}>
+                <RmCard label={t.label} bars={n} lit={n > 0} on={aim === t.id} />
+              </RmNode>
+            );
+          })}
+          {at && (
+            <g className="rm-reticle" aria-hidden="true" style={{ transform: `translate(${at[0]}px, ${at[1]}px)` }}>
+              <g key={aim} className="rm-arrive"><RmReticle w={RM_W} h={RM_H} /></g>
+            </g>
+          )}
+        </svg>
+      );
+    }
+
+    /** One topic's sub-tree: the topic on top, a beam down to each of its notes. */
+    function RmSubtree({ id, aim, setAim, go }) {
+      const notes = rmNotes(id);
+      const perRow = 3, top = [0, 76];
+      const rows = Math.max(1, Math.ceil(notes.length / perRow));
+      const spots = notes.length
+        ? notes.map((_, i) => {
+            const row = Math.floor(i / perRow), inRow = Math.min(perRow, notes.length - row * perRow);
+            return [(i % perRow - (inRow - 1) / 2) * 280, 236 + row * 150];
+          })
+        : [[0, 236]];
+      const H = 236 + (rows - 1) * 150 + RM_H / 2 + 60;
+      const links = spots.map((p, i) => ({ i, pts: rmElbow(top, p) }));
+      const at = aim === "@topic" ? top : aim != null ? spots[aim] : top;
+      const w = aim === "@topic" || aim == null ? RM_W : RM_NOTE_W;
+      return (
+        <svg viewBox={`-480 0 960 ${H}`} role="group" aria-label={`${rmTopic(id).label}: its notes`} key={id} className="rm-enter">
+          <RmDefs />
+          <image className="rm-crest" href="assets/crests/pillars.svg" x="-330" y={H / 2 - 260} width="660" height="522" aria-hidden="true" />
+          <g aria-hidden="true">{links.map(l => notes.length ? <RmBeam key={l.i} pts={l.pts} hot={aim === l.i} /> : (
+            <path key={l.i} d={rmD(l.pts)} fill="none" stroke="#bfd4ee" strokeOpacity="0.35" strokeWidth="1.25" strokeDasharray="26 2 9 1.5 40 2.5" />
+          ))}</g>
+          {notes.length > 0 && <g className="rm-shimmer rm-shimmer-a" aria-hidden="true">{links.map(l => <RmBeads key={l.i} pts={l.pts} seed={101 + l.i * 13} />)}</g>}
+          {notes.length > 0 && <g className="rm-shimmer rm-shimmer-b" aria-hidden="true">{links.map(l => <RmBeads key={l.i} pts={l.pts} seed={977 + l.i * 29} />)}</g>}
+          <g transform={`translate(${top[0]} ${top[1]})`} onPointerEnter={() => setAim("@topic")}>
+            <RmCard label={rmTopic(id).label} bars={notes.length} lit={notes.length > 0} on={aim === "@topic" || aim == null} />
+          </g>
+          {notes.map((n, i) => (
+            <RmNode key={n.id} at={spots[i]} label={`Open the ${n.label} note`} onAim={() => setAim(i)} onOpen={() => go(n.id)}>
+              <RmCard w={RM_NOTE_W} label={n.label} tag={`${n.tag}  ·  open →`} lit on={aim === i} />
+            </RmNode>
+          ))}
+          {!notes.length && (
+            <g transform={`translate(0 236)`} aria-hidden="true">
+              <RmCard w={RM_NOTE_W} label="No notes yet" tag="coming soon" lit={false} />
+            </g>
+          )}
+          {at && (
+            <g className="rm-reticle" aria-hidden="true" style={{ transform: `translate(${at[0]}px, ${at[1]}px)` }}>
+              <g key={String(aim)} className="rm-arrive"><RmReticle w={w} h={RM_H} /></g>
+            </g>
+          )}
+        </svg>
+      );
+    }
+
+    function Roadmap({ go, focus, setFocus }) {
+      const [aim, setAim] = useState(null);
+      const [paused, setPaused] = useState(false);
+      // on narrow screens the tree scrolls sideways: start it centred on the root, not at the left edge
+      const stage = React.useRef(null);
+      React.useEffect(() => {
+        const s = stage.current;
+        if (s) s.scrollLeft = (s.scrollWidth - s.clientWidth) / 2;
+      }, [focus]);
+      const open = (id) => { setAim(null); setFocus(id); };
+      const back = () => { const from = focus; setFocus(null); setAim(from); };
+      const topic = focus ? rmTopic(focus) : aim && typeof aim === "string" ? rmTopic(aim) : null;
+      const notes = topic ? rmNotes(topic.id) : [];
+      const count = (n) => n ? `${n} note${n > 1 ? "s" : ""}` : "no notes yet";
+      const parents = topic ? RM_PARENTS[topic.id] || [] : [];
+      const children = topic ? RM_CHILDREN[topic.id] || [] : [];
+
+      return (
+        <div style={UF.wrapper}>
+          <div style={{ maxWidth: 1180, margin: "0 auto" }}>
+            <div style={UF.header}>
+              <div style={UF.tag}>DSA NOTES · NEETCODE ROADMAP</div>
+              <h1 style={UF.h1}>Ascension Grid</h1>
+              <p style={UF.subtitle}>
+                The topics in NeetCode's order. Hover one to trace what it builds on; open it to see its notes.
+              </p>
+            </div>
+
+            <div className={`rm-window${!paused && !RM_CALM ? " rm-motion" : ""}`}
+              onKeyDown={(e) => { if (e.key === "Escape" && focus) { e.preventDefault(); back(); } }}>
+              {RM_CORNERS.map((s, i) => <RmCorner key={i} style={s} />)}
+
+              {/* the band: the roadmap's text, the aimed topic's, or the open topic's */}
+              <div className="rm-band" aria-live="polite">
+                {focus && <div><button className="rm-back" onClick={back}>← All topics</button></div>}
+                {topic ? (
+                  <>
+                    <p><span className="rm-band-title">{topic.label}</span><span className="rm-band-kind">{count(notes.length)}</span></p>
+                    <p style={{ marginTop: 4 }}>
+                      {parents.length ? <>Builds on: {focus ? <RmChips ids={parents} onPick={open} /> : parents.map(rmTopic).map(t => t.label).join(", ")}</> : "The root: everything else builds on it."}
+                      {focus && children.length > 0 && <><span style={{ margin: "0 10px", color: "#46596a" }}>|</span>Leads to: <RmChips ids={children} onPick={open} /></>}
+                    </p>
+                    {!focus && <p style={{ color: "#9fb2bf" }}>Click to open {notes.length ? "its notes" : "it"}.</p>}
+                  </>
+                ) : (
+                  <>
+                    <p><span className="rm-band-title">THE ROADMAP</span><span className="rm-band-kind">18 topics · nexus</span></p>
+                    <p style={{ marginTop: 4 }}>Lit cards have notes, and the bar counts them. The path back to Arrays &amp; Hashing lights up as you hover.</p>
+                  </>
+                )}
+              </div>
+
+              <div className="rm-stage" ref={stage} onPointerLeave={() => setAim(null)}>
+                {focus
+                  ? <RmSubtree id={focus} aim={aim} setAim={setAim} go={go} />
+                  : <RmOverview aim={aim} setAim={setAim} open={open} />}
+              </div>
+
+              <ul className="rm-foot">
+                <li><span className="rm-key rm-key-lit" />has notes</li>
+                <li><span className="rm-key rm-key-sealed" />no notes yet</li>
+                <li><span className="rm-key rm-key-path" />path to the hovered topic</li>
+                {!RM_CALM && <li><button className="rm-pause" aria-pressed={!paused} onClick={() => setPaused(p => !p)}>Motion: {paused ? "off" : "on"}</button></li>}
+              </ul>
+            </div>
+          </div>
+        </div>
       );
     }
 
@@ -787,7 +1259,7 @@
           <div style={UF.card}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 20px", borderBottom: "1px solid #1f3540" }}>
               <div style={{ display: "flex", gap: 16 }}>
-                {[["time", "O(α(n))"], ["space", "O(n)"], ["technique", "Union-Find + DSU"]].map(([k, v]) => (
+                {[["time", "O(n·α(n))"], ["space", "O(n)"], ["technique", "Union-Find + DSU"]].map(([k, v]) => (
                   <div key={k} style={{ fontSize: 11 }}>
                     <span style={{ color: "#5f98ee", marginRight: 5 }}>{k}</span>
                     <span style={{ color: "#c0ced8", fontWeight: 700 }}>{v}</span>
@@ -818,6 +1290,7 @@
             <Eli5Demo />
             <AlgoDemo />
             <SolutionBlock />
+            <CxUfComplexity S={tcStyles(tcTheme())} />
           </div>
         </div>
       );
@@ -1143,6 +1616,8 @@
                 ))}
               </div>
             </div>
+
+            <div style={{ marginTop: 32 }}><CxBitComplexity S={tcStyles(tcTheme())} /></div>
 
             <div style={{ marginTop: 24, textAlign: "center", color: "#6f8697", fontSize: 11, letterSpacing: 2 }}>
               BITS · MASKS · SHIFTS
@@ -1856,6 +2331,7 @@
             <TwosComplementExplainer S={S} />
             <AddOneExplainer S={S} />
             <TwosComplementExamples S={S} />
+            <CxTcComplexity S={S} />
           </div>
         </div>
       );
@@ -2018,6 +2494,2159 @@
             </div>
             <BinaryIntro S={S} />
             <DivideByTwoExplainer S={S} />
+            <CxD2bComplexity S={S} />
+          </div>
+        </div>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────────
+    // VISUALIZER 5 — Linked List: sentinel (dummy) nodes, with and without
+    // Every template on this page was run against tests (empty list, removing the head,
+    // removing everything, removing the last node) before it was published.
+    // ─────────────────────────────────────────────────────────────────────────────
+
+    const LL_TEMPLATES = {
+      removePlain: `def remove_elements(head, val):
+    # strip matching nodes off the head first
+    while head and head.val == val:
+        head = head.next
+    if not head:
+        return None
+    cur = head
+    while cur.next:
+        if cur.next.val == val:
+            cur.next = cur.next.next
+        else:
+            cur = cur.next
+    return head`,
+      remove: `def remove_elements(head, val):
+    dummy = ListNode(0, head)  # sentinel before the real head
+    prev = dummy
+    while prev.next:
+        if prev.next.val == val:
+            prev.next = prev.next.next  # head: no special case
+        else:
+            prev = prev.next
+    return dummy.next  # the real head (it may have changed)`,
+      mergePlain: `def merge(l1, l2):
+    if not l1:
+        return l2
+    if not l2:
+        return l1
+    if l1.val <= l2.val:  # pick the head by hand
+        head, l1 = l1, l1.next
+    else:
+        head, l2 = l2, l2.next
+    tail = head
+    while l1 and l2:
+        if l1.val <= l2.val:
+            tail.next, l1 = l1, l1.next
+        else:
+            tail.next, l2 = l2, l2.next
+        tail = tail.next
+    tail.next = l1 or l2
+    return head`,
+      merge: `def merge(l1, l2):
+    dummy = tail = ListNode()  # always a node to append to
+    while l1 and l2:
+        if l1.val <= l2.val:
+            tail.next, l1 = l1, l1.next
+        else:
+            tail.next, l2 = l2, l2.next
+        tail = tail.next
+    tail.next = l1 or l2  # attach whatever is left
+    return dummy.next`,
+      dllPlain: `class DoublyLinkedList:
+    def __init__(self):
+        self.head = self.tail = None
+
+    def push_back(self, node):
+        if not self.tail:  # empty: node is first AND last
+            self.head = self.tail = node
+            return
+        node.prev = self.tail
+        self.tail.next = node
+        self.tail = node
+
+    def remove(self, node):
+        if node.prev:
+            node.prev.next = node.next
+        else:
+            self.head = node.next  # removing the first node
+        if node.next:
+            node.next.prev = node.prev
+        else:
+            self.tail = node.prev  # removing the last node
+        node.prev = node.next = None`,
+      dll: `class DoublyLinkedList:
+    def __init__(self):
+        self.head = Node()  # sentinel before the first node
+        self.tail = Node()  # sentinel after the last node
+        self.head.next = self.tail
+        self.tail.prev = self.head
+
+    def insert_after(self, prev, node):
+        nxt = prev.next  # never None: at worst self.tail
+        node.prev, node.next = prev, nxt
+        prev.next = nxt.prev = node
+
+    def remove(self, node):  # same for first, middle, last
+        node.prev.next = node.next
+        node.next.prev = node.prev
+
+    def push_front(self, node):
+        self.insert_after(self.head, node)
+
+    def push_back(self, node):
+        self.insert_after(self.tail.prev, node)
+
+    def pop_back(self):
+        if self.tail.prev is self.head:
+            return None  # empty: only the sentinels left
+        node = self.tail.prev
+        self.remove(node)
+        return node`,
+      nodes: `class ListNode:  # singly linked
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class Node:  # doubly linked
+    def __init__(self, key=0, val=0):
+        self.key, self.val = key, val
+        self.prev = self.next = None`,
+    };
+
+    // A small Python highlighter: keywords, literals, self, and comments (none of these templates has a # inside a string).
+    const LL_KW = /\b(def|class|return|while|if|else|elif|for|in|not|and|or|is|None|True|False|self|\d+)\b/g;
+    function llHighlight(code) {
+      return code.split("\n").map((line, i) => {
+        const hash = line.indexOf("#");
+        const body = hash >= 0 ? line.slice(0, hash) : line;
+        const parts = [];
+        let last = 0, m;
+        LL_KW.lastIndex = 0;
+        while ((m = LL_KW.exec(body))) {
+          if (m.index > last) parts.push(body.slice(last, m.index));
+          const w = m[0];
+          const color = w === "self" ? "#b49cf0" : /^(None|True|False|\d+)$/.test(w) ? "#d08a43" : "#5f98ee";
+          parts.push(<span key={m.index} style={{ color }}>{w}</span>);
+          last = m.index + w.length;
+        }
+        parts.push(body.slice(last));
+        return (
+          <span key={i} style={{ display: "block" }}>
+            {parts}
+            {hash >= 0 && <span style={{ color: "#8fb8a6" }}>{line.slice(hash)}</span>}
+            {line === "" && " "}
+          </span>
+        );
+      });
+    }
+
+    function LlCode({ title, code, good }) {
+      const [copied, setCopied] = useState(false);
+      const copy = () => { navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1800); };
+      return (
+        <div style={{ border: "1px solid #1f3540", borderRadius: 10, overflow: "hidden", background: "#0a1519", minWidth: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderBottom: "1px solid #1f3540", background: "#0f1c22" }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", color: good ? "#7fd6b0" : "#9fb2bf" }}>{title}</span>
+            <button onClick={copy} style={{ font: "inherit", fontSize: 11, cursor: "pointer", padding: "3px 10px", borderRadius: 6, border: "1px solid #2c4f7a", background: "transparent", color: copied ? "#7fd6b0" : "#5f98ee" }}>
+              {copied ? "copied!" : "copy"}
+            </button>
+          </div>
+          <pre style={{ margin: 0, padding: "14px 16px", fontSize: 12.5, lineHeight: 1.75, overflowX: "auto", color: "#dce6ee", fontFamily: "inherit" }}>{llHighlight(code)}</pre>
+        </div>
+      );
+    }
+
+    function LlCompare({ plain, sentinel, plainTitle = "WITHOUT A SENTINEL", sentinelTitle = "WITH A SENTINEL" }) {
+      return (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(340px, 100%), 1fr))", gap: 14, padding: "16px 20px 20px" }}>
+          <LlCode title={plainTitle} code={plain} />
+          <LlCode title={sentinelTitle} code={sentinel} good />
+        </div>
+      );
+    }
+
+    /** Three lists side by side: no sentinel, one dummy head, head and tail sentinels. Labels sit above or below boxes, never on arrows. */
+    function LlDiagram() {
+      const BW = 58, BH = 36;
+      const box = (x, y, label, sentinel) => (
+        <g key={`${x}-${y}`}>
+          <rect x={x - BW / 2} y={y - BH / 2} width={BW} height={BH} rx="7"
+            fill={sentinel ? "#11261f" : "#13243a"} stroke={sentinel ? "#7fd6b0" : "#5f98ee"} strokeWidth="1.6" strokeDasharray={sentinel ? "4 3" : undefined} />
+          <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="14" fontFamily="inherit" fill={sentinel ? "#bff0da" : "#cfe2ff"}>{label}</text>
+        </g>
+      );
+      const arrow = (x1, x2, y, back) => (
+        <line key={`${x1}-${y}-${back}`} x1={back ? x2 : x1} y1={y} x2={back ? x1 : x2} y2={y} stroke="#9fb2bf" strokeWidth="1.5" markerEnd="url(#ll-mk)" />
+      );
+      const label = (x, y, text, color = "#9fb2bf", anchor = "middle") => (
+        <text key={`${x}-${y}-${text}`} x={x} y={y} textAnchor={anchor} fontSize="11.5" fontFamily="inherit" fill={color}>{text}</text>
+      );
+      const X = [190, 290, 390, 490, 590];
+      const gapArrows = (xs, y, both) => xs.slice(0, -1).flatMap((x, i) => both
+        ? [arrow(x + BW / 2 + 4, xs[i + 1] - BW / 2 - 4, y - 6), arrow(x + BW / 2 + 4, xs[i + 1] - BW / 2 - 4, y + 6, true)]
+        : [arrow(x + BW / 2 + 4, xs[i + 1] - BW / 2 - 4, y)]);
+      return (
+        <svg width="100%" viewBox="0 0 700 360" style={{ display: "block" }}>
+          <defs>
+            <marker id="ll-mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M2 2L8 5L2 8" fill="none" stroke="#9fb2bf" strokeWidth="1.5" strokeLinecap="round" />
+            </marker>
+          </defs>
+          {/* 1 · no sentinel */}
+          {label(24, 74, "no sentinel", "#c0ced8", "start")}
+          {label(X[0], 42, "head", "#5f98ee")}
+          {[1, 2, 3].map((v, i) => box(X[i], 70, v))}
+          {gapArrows(X.slice(0, 3), 70)}
+          {arrow(X[2] + BW / 2 + 4, X[3] - 22, 70)}
+          {label(X[3] - 2, 74, "None", "#6f8697", "start")}
+          {label(X[1], 112, "head can change: a special case", "#e8707a")}
+
+          {/* 2 · one dummy head */}
+          {label(24, 184, "one sentinel", "#c0ced8", "start")}
+          {label(X[0], 152, "dummy", "#7fd6b0")}
+          {box(X[0], 180, "D", true)}
+          {[1, 2, 3].map((v, i) => box(X[i + 1], 180, v))}
+          {gapArrows(X.slice(0, 4), 180)}
+          {arrow(X[3] + BW / 2 + 4, X[4] - 22, 180)}
+          {label(X[4] - 2, 184, "None", "#6f8697", "start")}
+          {label(X[1], 222, "dummy.next = real head", "#7fd6b0")}
+
+          {/* 3 · head and tail sentinels, doubly linked */}
+          {label(24, 294, "two sentinels", "#c0ced8", "start")}
+          {label(X[0], 262, "head", "#7fd6b0")}
+          {label(X[3], 262, "tail", "#7fd6b0")}
+          {box(X[0], 290, "H", true)}
+          {box(X[1], 290, 1)}
+          {box(X[2], 290, 2)}
+          {box(X[3], 290, "T", true)}
+          {gapArrows(X.slice(0, 4), 290, true)}
+          {label(X[1] + 50, 334, "every real node has a prev AND a next", "#7fd6b0")}
+        </svg>
+      );
+    }
+
+    // Walk through remove_elements(dummy -> 1 -> 1 -> 2 -> 1 -> 3, val=1), with the sentinel.
+    function llRemoveSteps(vals, target) {
+      let nodes = vals.map((v, id) => ({ v, id }));
+      let prev = -1; // -1 = the dummy
+      const steps = [{ nodes, prev, look: 0, line: [1, 2], text: `dummy = ListNode(0, head) and prev = dummy. The dummy sits in front of the real head, so even the first node has a "prev".` }];
+      while (prev + 1 < nodes.length) {
+        const look = prev + 1, v = nodes[look].v;
+        if (v === target) {
+          steps.push({ nodes, prev, look, red: true, line: [4, 5],
+            text: `prev.next is ${v}: unlink it with prev.next = prev.next.next.${prev === -1 ? " That was the real head, and it needed no special case." : ""} prev stays put.` });
+          nodes = nodes.filter((_, i) => i !== look);
+        } else {
+          steps.push({ nodes, prev, look, line: [6, 7], text: `prev.next is ${v}: keep it, and move prev forward.` });
+          prev = look;
+        }
+      }
+      steps.push({ nodes, prev, look: null, line: [8], text: `prev.next is None, so stop. Return dummy.next: [${nodes.map(n => n.v).join(", ")}].` });
+      return steps;
+    }
+
+    function LlRemoveStepper({ S }) {
+      const steps = llRemoveSteps([1, 1, 2, 1, 3], 1);
+      const [cur, setCur] = useState(0);
+      const step = steps[cur];
+      const lines = LL_TEMPLATES.remove.split("\n");
+      const cell = { width: 54, flexShrink: 0, textAlign: "center" };
+      const arrowCell = { width: 26, flexShrink: 0, textAlign: "center", color: "#9fb2bf" };
+      const boxes = [{ v: "D", id: "d", dummy: true }, ...step.nodes];
+      return (
+        <div style={S.stepperCard}>
+          <div style={S.stepperTitle}>Step {cur + 1}: remove every 1 from 1 → 1 → 2 → 1 → 3</div>
+          <div style={{ overflowX: "auto" }}>
+            {/* "prev" marker row, on the same grid as the boxes */}
+            <div style={{ display: "flex", alignItems: "flex-end", height: 22, fontSize: 11, fontWeight: 700, color: "#d08a43" }}>
+              {boxes.map((b, i) => (
+                <React.Fragment key={b.id}>
+                  {i > 0 && <span style={arrowCell} />}
+                  <span style={cell}>{i - 1 === step.prev ? "prev ↓" : ""}</span>
+                </React.Fragment>
+              ))}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", padding: "4px 0" }}>
+              {boxes.map((b, i) => {
+                const isLook = step.look !== null && i - 1 === step.look;
+                const isPrev = i - 1 === step.prev;
+                return (
+                  <React.Fragment key={b.id}>
+                    {i > 0 && <span style={arrowCell}>→</span>}
+                    <span style={{
+                      ...cell, height: 40, lineHeight: "36px", borderRadius: 8, fontWeight: 700, fontSize: 16,
+                      border: `2px ${b.dummy ? "dashed" : "solid"} ${isLook ? (step.red ? "#e8707a" : "#5f98ee") : isPrev ? "#d08a43" : b.dummy ? "#7fd6b0" : "#2c4f7a"}`,
+                      background: isLook && step.red ? "#2a1215" : b.dummy ? "#11261f" : "#13243a",
+                      color: isLook && step.red ? "#f6c2c6" : b.dummy ? "#bff0da" : "#cfe2ff",
+                      boxShadow: isLook ? `0 0 0 3px ${step.red ? "rgba(232,112,122,0.25)" : "rgba(95,152,238,0.25)"}` : "none",
+                      textDecoration: isLook && step.red ? "line-through" : "none",
+                    }}>{b.v}</span>
+                  </React.Fragment>
+                );
+              })}
+              <span style={arrowCell}>→</span>
+              <span style={{ ...cell, color: "#6f8697", fontSize: 12 }}>None</span>
+            </div>
+            <div style={{ display: "flex", height: 18, fontSize: 11, color: step.red ? "#e8707a" : "#5f98ee" }}>
+              {boxes.map((b, i) => (
+                <React.Fragment key={b.id}>
+                  {i > 0 && <span style={arrowCell} />}
+                  <span style={cell}>{step.look !== null && i - 1 === step.look ? "prev.next" : ""}</span>
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+          <pre style={{ margin: 0, padding: "10px 0", fontSize: 12, lineHeight: 1.8, background: "#0a1519", borderRadius: 8, border: "1px solid #1f3540", overflowX: "auto", fontFamily: "inherit" }}>
+            {lines.map((l, i) => (
+              <span key={i} style={step.line.includes(i) ? { display: "block", padding: "0 14px", background: "#11261f", color: "#7fd6b0" } : { display: "block", padding: "0 14px", color: "#9fb2bf" }}>{l || " "}</span>
+            ))}
+          </pre>
+          <p style={S.stepperDesc}>{step.text}</p>
+          <div style={S.stepperNav}>
+            <button style={{ ...S.stepperBtn, ...(cur === 0 ? S.stepperBtnDisabled : {}) }} onClick={() => setCur(c => Math.max(0, c - 1))} disabled={cur === 0}>← prev</button>
+            <div style={S.stepperProgress}><div style={{ ...S.stepperProgressFill, width: `${(cur + 1) / steps.length * 100}%` }} /></div>
+            <span style={S.stepperBadge}>{cur + 1} / {steps.length}</span>
+            <button style={{ ...S.stepperBtn, ...(cur === steps.length - 1 ? S.stepperBtnDisabled : {}) }} onClick={() => setCur(c => Math.min(steps.length - 1, c + 1))} disabled={cur === steps.length - 1}>next →</button>
+          </div>
+        </div>
+      );
+    }
+
+    function LlList({ S, items }) {
+      return (
+        <ul style={S.proseList}>
+          {items.map((it, i) => <li key={i} style={S.proseListItem}><span style={S.proseListBullet}>›</span>{it}</li>)}
+        </ul>
+      );
+    }
+
+    // ── Where skipping the sentinel breaks ──
+    // The "tempting" versions below were run in Python: each one fails exactly as its diagram says,
+    // and each sentinel version passes on the same input.
+    const LL_BUGS = {
+      "BUG_203": "def remove_elements(head, val):\n    cur = head\n    while cur and cur.next:\n        if cur.next.val == val:\n            cur.next = cur.next.next\n        else:\n            cur = cur.next\n    return head  # head itself is never checked",
+      "FIX_203": "def remove_elements(head, val):\n    dummy = ListNode(0, head)\n    prev = dummy  # the head now has a \"prev\" too\n    while prev.next:\n        if prev.next.val == val:\n            prev.next = prev.next.next\n        else:\n            prev = prev.next\n    return dummy.next",
+      "BUG_19": "def remove_nth_from_end(head, n):\n    fast = slow = head\n    for _ in range(n):\n        fast = fast.next\n    while fast.next:  # fast is None when n == length\n        fast, slow = fast.next, slow.next\n    slow.next = slow.next.next\n    return head",
+      "FIX_19": "def remove_nth_from_end(head, n):\n    dummy = ListNode(0, head)\n    fast = slow = dummy\n    for _ in range(n + 1):\n        fast = fast.next\n    while fast:\n        fast, slow = fast.next, slow.next\n    slow.next = slow.next.next  # slow may be the dummy\n    return dummy.next",
+      "BUG_21": "def merge(l1, l2):\n    if l1.val <= l2.val:  # crashes if either list is empty\n        head, l1 = l1, l1.next\n    else:\n        head, l2 = l2, l2.next\n    tail = head\n    while l1 and l2:\n        if l1.val <= l2.val:\n            tail.next, l1 = l1, l1.next\n        else:\n            tail.next, l2 = l2, l2.next\n        tail = tail.next\n    tail.next = l1 or l2\n    return head",
+      "FIX_21": "def merge(l1, l2):\n    dummy = tail = ListNode()  # works even if both are empty\n    while l1 and l2:\n        if l1.val <= l2.val:\n            tail.next, l1 = l1, l1.next\n        else:\n            tail.next, l2 = l2, l2.next\n        tail = tail.next\n    tail.next = l1 or l2\n    return dummy.next",
+      "BUG_146": "def remove(node):\n    node.prev.next = node.next  # None for the first node\n    node.next.prev = node.prev  # None for the last node",
+      "FIX_146": "def remove(node):  # head and tail sentinels: never None\n    node.prev.next = node.next\n    node.next.prev = node.prev"
+    };
+
+    // One chain of boxes, laid out on a fixed grid so the pointer labels above and below line up.
+    // kind: real | sentinel | gone (unlinked) | missed (never checked) | removed (the node we want gone)
+    function LlChain({ items, above = {}, below = {}, start, end = "None", double, label }) {
+      const CELL = 48, GAP = 26;
+      const style = (k) => ({
+        real:     { border: "2px solid #2c4f7a", background: "#13243a", color: "#cfe2ff" },
+        sentinel: { border: "2px dashed #7fd6b0", background: "#11261f", color: "#bff0da" },
+        gone:     { border: "2px solid #6b3940", background: "#1c1316", color: "#c48990", textDecoration: "line-through", opacity: 0.8 },
+        missed:   { border: "2px solid #d08a43", background: "#2a1b0e", color: "#f3cf9f", boxShadow: "0 0 0 3px rgba(208,138,67,0.22)" },
+      }[k || "real"]);
+      const arrow = double ? "⇄" : "→";
+      const slots = [
+        ...(start ? [{ key: "start", node: <span style={{ color: "#6f8697", fontSize: 12 }}>{start}</span>, idx: -1, arrow: double ? "⇠" : null }] : []),
+        ...items.map((it, i) => ({ key: i, node: <span style={{ width: CELL, height: 38, lineHeight: "34px", textAlign: "center", borderRadius: 8, fontWeight: 700, fontSize: 15, ...style(it.k) }}>{it.v}</span>, idx: i })),
+        ...(end ? [{ key: "end", node: <span style={{ color: "#6f8697", fontSize: 12 }}>{end}</span>, idx: items.length }] : []),
+      ];
+      const mark = (m, color) => m && <span style={{ color: m.c || color, fontWeight: 700 }}>{m.t || m}</span>;
+      return (
+        <div style={{ overflowX: "auto", padding: "2px 0" }}>
+          {label && <div style={{ fontSize: 11, color: "#9fb2bf", marginBottom: 2 }}>{label}</div>}
+          {[["above", above, "#d08a43"], ["row"], ["below", below, "#5f98ee"]].map(([kind, marks, color]) => (
+            <div key={kind} style={{ display: "flex", alignItems: kind === "above" ? "flex-end" : kind === "below" ? "flex-start" : "center", minHeight: kind === "row" ? 42 : 18, fontSize: 11 }}>
+              {slots.map((s, i) => (
+                <React.Fragment key={s.key}>
+                  {i > 0 && <span style={{ width: GAP, flexShrink: 0, textAlign: "center", color: "#9fb2bf", fontSize: 14 }}>
+                    {kind === "row" ? (s.key === "end" ? "→" : slots[i - 1].key === "start" ? "←" : arrow) : ""}
+                  </span>}
+                  <span style={{ width: CELL, flexShrink: 0, display: "flex", justifyContent: "center", whiteSpace: "nowrap" }}>
+                    {kind === "row" ? s.node : mark(marks[s.idx], color)}
+                  </span>
+                </React.Fragment>
+              ))}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    function LlOutcome({ ok, children }) {
+      return (
+        <div style={{
+          display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 12px", borderRadius: 8, fontSize: 12.5, lineHeight: 1.6,
+          border: `1px solid ${ok ? "#2f6b55" : "#6b3940"}`, background: ok ? "#11261f" : "#2a1215", color: ok ? "#bff0da" : "#f6c2c6",
+        }}>
+          <span style={{ fontWeight: 800, fontSize: 14 }}>{ok ? "✓" : "✗"}</span><div>{children}</div>
+        </div>
+      );
+    }
+
+    function LlSide({ ok, steps, outcome, code }) {
+      return (
+        <div style={{ border: `1px solid ${ok ? "#2f6b55" : "#6b3940"}`, borderRadius: 10, background: "#0a1519", minWidth: 0, display: "flex", flexDirection: "column" }}>
+          <div style={{ padding: "8px 12px", borderBottom: `1px solid ${ok ? "#2f6b55" : "#6b3940"}`, fontSize: 11, fontWeight: 800, letterSpacing: "0.08em",
+            color: ok ? "#7fd6b0" : "#e8707a", background: ok ? "#0f211b" : "#1f1114", borderRadius: "10px 10px 0 0" }}>
+            {ok ? "WITH A SENTINEL" : "WITHOUT A SENTINEL"}
+          </div>
+          <div style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 12, flex: 1 }}>
+            {steps.map((st, i) => (
+              <div key={i}>
+                <div style={{ fontSize: 12, color: "#c0ced8", marginBottom: 4, lineHeight: 1.55 }}><span style={{ color: ok ? "#7fd6b0" : "#e8707a", fontWeight: 700 }}>{i + 1}.</span> {st.text}</div>
+                {(st.chains || []).map((c, j) => <LlChain key={j} {...c} />)}
+              </div>
+            ))}
+            <LlOutcome ok={ok}>{outcome}</LlOutcome>
+          </div>
+          <div style={{ padding: "0 14px 14px" }}>
+            <LlCode title={ok ? "SENTINEL VERSION" : "TEMPTING VERSION"} code={code} good={ok} />
+          </div>
+        </div>
+      );
+    }
+
+    function LlCase({ S, lc, title, input, why, bug, fix }) {
+      return (
+        <div style={{ ...S.card, marginBottom: 18 }}>
+          <div style={{ padding: "14px 20px 0" }}>
+            <div style={{ fontSize: 13, fontWeight: 800, color: "#f2f6fa" }}>{lc} <span style={{ color: "#c0ced8", fontWeight: 600 }}>{title}</span></div>
+            <div style={{ fontSize: 12.5, color: "#9fb2bf", marginTop: 4 }}>Input: <code style={S.code}>{input}</code></div>
+            <div style={{ fontSize: 12.5, color: "#c0ced8", marginTop: 6, lineHeight: 1.6 }}>{why}</div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(360px, 100%), 1fr))", gap: 14, padding: "14px 20px 20px" }}>
+            <LlSide {...bug} />
+            <LlSide ok {...fix} />
+          </div>
+        </div>
+      );
+    }
+
+    const LL_ERR = (attr) => <code style={{ fontFamily: "inherit" }}>AttributeError: 'NoneType' object has no attribute '{attr}'</code>;
+    const R = (v) => ({ v }), DM = { v: "D", k: "sentinel" }, GONE = (v) => ({ v, k: "gone" });
+
+    function LlWhereItBreaks({ S, lc }) {
+      return (
+        <div style={S.section}>
+          <TcSectionHead S={S}>Where skipping the sentinel breaks</TcSectionHead>
+          <p style={{ fontSize: 13, color: "#c0ced8", lineHeight: 1.7, margin: "0 0 16px" }}>
+            Each example below shows the code you'd naturally write without a sentinel, the input that breaks it, and the sentinel version on the same input.
+            Every failure shown here was reproduced by running the code.
+          </p>
+
+          <LlCase S={S} lc={lc(203, "remove-linked-list-elements")} title="Remove linked list elements"
+            input="head = 7 → 7 → 7 → 7, val = 7  (expected: empty list)"
+            why="Every node must go, including the head. But to remove a node you need the node before it, and the head has nothing before it."
+            bug={{
+              code: LL_BUGS.BUG_203,
+              steps: [
+                { text: "cur starts ON the head, so the loop only ever compares cur.next. The head itself is never checked.",
+                  chains: [{ items: [{ v: 7, k: "missed" }, R(7), R(7), R(7)], above: { 0: "cur" }, below: { 1: "cur.next" } }] },
+                { text: "Every 7 after the head is unlinked, then the loop ends.",
+                  chains: [{ items: [{ v: 7, k: "missed" }, GONE(7), GONE(7), GONE(7)], above: { 0: { t: "skipped", c: "#d08a43" } } }] },
+              ],
+              outcome: <>Returns <strong>[7]</strong>, but the expected answer is <strong>[]</strong>. No crash, just a wrong answer, which is harder to spot.</>,
+            }}
+            fix={{
+              code: LL_BUGS.FIX_203,
+              steps: [
+                { text: "prev starts on the dummy, so the head is just prev.next: an ordinary node like the rest.",
+                  chains: [{ items: [DM, R(7), R(7), R(7), R(7)], above: { 0: "prev" }, below: { 1: "prev.next" } }] },
+                { text: "Every 7 is unlinked, the head included. prev never leaves the dummy.",
+                  chains: [{ items: [DM, GONE(7), GONE(7), GONE(7), GONE(7)], above: { 0: "prev" } }] },
+              ],
+              outcome: <>Returns <code style={{ fontFamily: "inherit" }}>dummy.next</code>, which is None: the empty list, as expected.</>,
+            }} />
+
+          <LlCase S={S} lc={lc(19, "remove-nth-node-from-end-of-list")} title="Remove nth node from end of list"
+            input="head = 1 → 2 → 3, n = 3  (remove the 3rd from the end: the head)"
+            why="The two-pointer trick stops slow on the node BEFORE the one to remove. When the target is the head, there's no such node unless you add one."
+            bug={{
+              code: LL_BUGS.BUG_19,
+              steps: [
+                { text: "fast = slow = head, then fast moves n = 3 steps, which walks it off the end of the list.",
+                  chains: [{ items: [R(1), R(2), R(3)], above: { 0: "slow", 3: { t: "fast", c: "#e8707a" } }, below: { 0: { t: "target", c: "#e8707a" } } }] },
+                { text: "The loop condition reads fast.next, but fast is None." },
+              ],
+              outcome: <>Crashes on <code style={{ fontFamily: "inherit" }}>while fast.next</code>: {LL_ERR("next")}</>,
+            }}
+            fix={{
+              code: LL_BUGS.FIX_19,
+              steps: [
+                { text: "fast = slow = dummy, and fast moves n + 1 = 4 steps. That's also off the end, but now that's fine.",
+                  chains: [{ items: [DM, R(1), R(2), R(3)], above: { 0: "slow", 4: "fast" }, below: { 1: { t: "target", c: "#e8707a" } } }] },
+                { text: "The loop doesn't run, so slow stays on the dummy, the node before the head. Then slow.next = slow.next.next.",
+                  chains: [{ items: [DM, GONE(1), R(2), R(3)], above: { 0: "slow" } }] },
+              ],
+              outcome: <>Returns <code style={{ fontFamily: "inherit" }}>dummy.next</code>: <strong>[2, 3]</strong>.</>,
+            }} />
+
+          <LlCase S={S} lc={lc(21, "merge-two-sorted-lists")} title="Merge two sorted lists"
+            input="l1 = empty, l2 = 0"
+            why="To build a new list you need a first node to start from. Without a sentinel, you have to pick that head before the loop by comparing the two lists, and one of them may be empty."
+            bug={{
+              code: LL_BUGS.BUG_21,
+              steps: [
+                { text: "The first line compares l1.val with l2.val to choose the head. But l1 is None.",
+                  chains: [
+                    { label: "l1", items: [], end: "None" },
+                    { label: "l2", items: [R(0)] },
+                  ] },
+              ],
+              outcome: <>Crashes on <code style={{ fontFamily: "inherit" }}>l1.val</code>: {LL_ERR("val")}</>,
+            }}
+            fix={{
+              code: LL_BUGS.FIX_21,
+              steps: [
+                { text: "dummy = tail = ListNode(): there's a node to append to before looking at either list.",
+                  chains: [{ items: [DM], above: { 0: "tail" } }] },
+                { text: "l1 is empty, so the loop is skipped. tail.next = l1 or l2 attaches all of l2.",
+                  chains: [{ items: [DM, R(0)], above: { 0: "tail" } }] },
+              ],
+              outcome: <>Returns <code style={{ fontFamily: "inherit" }}>dummy.next</code>: <strong>[0]</strong>.</>,
+            }} />
+
+          <LlCase S={S} lc={lc(146, "lru-cache")} title="LRU Cache: removing a node from the recency list"
+            input="the cache holds one key, A; evict it (remove A from the doubly linked list)"
+            why="An LRU cache constantly unlinks nodes from a doubly linked list. The first node has no prev and the last has no next. With one key, A is both."
+            bug={{
+              code: LL_BUGS.BUG_146,
+              steps: [
+                { text: "A is the only node, so A.prev and A.next are both None.",
+                  chains: [{ items: [R("A")], start: "None", double: true, above: { 0: "node" } }] },
+                { text: "The first line reads node.prev.next, but node.prev is None. (Removing the last node fails on the second line the same way.)" },
+              ],
+              outcome: <>Crashes on <code style={{ fontFamily: "inherit" }}>node.prev.next</code>: {LL_ERR("next")}</>,
+            }}
+            fix={{
+              code: LL_BUGS.FIX_146,
+              steps: [
+                { text: "A sits between the head and tail sentinels, so node.prev and node.next always exist.",
+                  chains: [{ items: [{ v: "H", k: "sentinel" }, R("A"), { v: "T", k: "sentinel" }], double: true, end: "", above: { 1: "node" } }] },
+                { text: "The same two lines unlink A. The list is back to just the two sentinels.",
+                  chains: [{ items: [{ v: "H", k: "sentinel" }, { v: "T", k: "sentinel" }], double: true, end: "" }] },
+              ],
+              outcome: <><code style={{ fontFamily: "inherit" }}>head.next is tail</code>: the cache is empty, and nothing crashed.</>,
+            }} />
+        </div>
+      );
+    }
+
+    function LinkedListSentinels() {
+      const T = tcTheme();
+      const S = tcStyles(T);
+      const lc = (n, name) => <a href={`https://leetcode.com/problems/${name}/`} target="_blank" rel="noopener" style={{ color: "#a8d0ff" }}>LC {n}</a>;
+      return (
+        <div style={S.wrapper}>
+          <div style={{ ...S.container, maxWidth: 1180 }}>
+            <div style={S.headerRow}>
+              <div>
+                <div style={S.tag}>LINKED LIST · SENTINEL NODES</div>
+                <h1 style={S.h1}>Sentinel Nodes</h1>
+                <p style={S.subtitle}>The same linked-list code with and without a sentinel (dummy) node, as Python templates.</p>
+              </div>
+            </div>
+
+            <div style={S.section}>
+              <TcSectionHead S={S}>What is a sentinel?</TcSectionHead>
+              <div style={S.card}>
+                <LlList S={S} items={[
+                  <>A <strong>sentinel</strong> (or <strong>dummy</strong>) is a fake node that holds no real data. It sits at the edge of the list so that every real node has a neighbour.</>,
+                  <>Without one, the <strong>head</strong> is special: it has no node before it. Removing it, or inserting in front of it, needs its own branch of code.</>,
+                  <>With a dummy in front, the head is just <code style={S.code}>dummy.next</code>, and the one general case covers it. You return <code style={S.code}>dummy.next</code> at the end.</>,
+                  <>A doubly linked list goes further, with <strong>two</strong> sentinels: <code style={S.code}>head</code> and <code style={S.code}>tail</code>. Then <code style={S.code}>prev</code> and <code style={S.code}>next</code> are never <code style={S.code}>None</code> for a real node.</>,
+                ]} />
+                <div style={{ padding: "10px 20px 6px" }}><LlDiagram /></div>
+                <p style={S.captionDivider}>The cost is one extra node, O(1) space. What you get back is fewer <code style={S.code}>if</code> branches, and fewer bugs on empty lists and at the ends.</p>
+              </div>
+            </div>
+
+            <LlWhereItBreaks S={S} lc={lc} />
+
+            <div style={S.section}>
+              <TcSectionHead S={S}>The node classes</TcSectionHead>
+              <div style={S.card}>
+                <div style={{ padding: "16px 20px 20px" }}><LlCode title="USED BY EVERY TEMPLATE BELOW" code={LL_TEMPLATES.nodes} /></div>
+              </div>
+            </div>
+
+            <div style={S.section}>
+              <TcSectionHead S={S}>Template 1: the head might change</TcSectionHead>
+              <div style={S.card}>
+                <LlList S={S} items={[
+                  <>Example: remove every node with a given value ({lc(203, "remove-linked-list-elements")}). Some of those nodes may be at the front.</>,
+                  <>Without a sentinel you first strip matching nodes off the head in their own loop, then check for an empty list, and only then run the main loop.</>,
+                  <>With a sentinel, <code style={S.code}>prev</code> starts on the dummy, so there's only the main loop.</>,
+                ]} />
+                <LlCompare plain={LL_TEMPLATES.removePlain} sentinel={LL_TEMPLATES.remove} />
+                <div style={{ padding: "0 20px 20px" }}><LlRemoveStepper S={S} /></div>
+                <p style={S.captionDivider}>
+                  The same pattern applies whenever the first node might be removed or replaced: {lc(19, "remove-nth-node-from-end-of-list")} remove the nth node from the end,
+                  {" "}{lc(82, "remove-duplicates-from-sorted-list-ii")} remove duplicates, {lc(92, "reverse-linked-list-ii")} reverse a sub-list.
+                </p>
+              </div>
+            </div>
+
+            <div style={S.section}>
+              <TcSectionHead S={S}>Template 2: building a new list</TcSectionHead>
+              <div style={S.card}>
+                <LlList S={S} items={[
+                  <>Example: merge two sorted lists ({lc(21, "merge-two-sorted-lists")}). You build the answer one node at a time, appending at <code style={S.code}>tail</code>.</>,
+                  <>Without a sentinel there's no tail until you pick the first node by hand, which takes extra checks before the loop.</>,
+                  <>With <code style={S.code}>dummy = tail = ListNode()</code>, there's always a node to append to. Return <code style={S.code}>dummy.next</code>.</>,
+                ]} />
+                <LlCompare plain={LL_TEMPLATES.mergePlain} sentinel={LL_TEMPLATES.merge} />
+                <p style={S.captionDivider}>
+                  The same shape works for {lc(2, "add-two-numbers")} add two numbers and {lc(86, "partition-list")} partition list (with one dummy for each half).
+                </p>
+              </div>
+            </div>
+
+            <div style={S.section}>
+              <TcSectionHead S={S}>Template 3: two sentinels (doubly linked)</TcSectionHead>
+              <div style={S.card}>
+                <LlList S={S} items={[
+                  <>Removing from a doubly linked list without sentinels means four cases: the node might be first, last, both or neither. Each <code style={S.code}>if</code> also has to keep <code style={S.code}>self.head</code> / <code style={S.code}>self.tail</code> up to date.</>,
+                  <>With a <code style={S.code}>head</code> and a <code style={S.code}>tail</code> sentinel, every real node sits between two nodes, so remove is always the same two lines and insert is always the same three.</>,
+                  <>An empty list is just <code style={S.code}>head.next is tail</code>. This is the backbone of {lc(146, "lru-cache")} LRU Cache: a hash map from key to <code style={S.code}>Node</code>, plus this list for recency.</>,
+                ]} />
+                <LlCompare plain={LL_TEMPLATES.dllPlain} sentinel={LL_TEMPLATES.dll} plainTitle="WITHOUT SENTINELS" sentinelTitle="WITH HEAD + TAIL SENTINELS" />
+              </div>
+            </div>
+
+            <CxLlComplexity S={S} />
+
+            <div style={S.section}>
+              <TcSectionHead S={S}>Checklist</TcSectionHead>
+              <div style={S.card}>
+                <LlList S={S} items={[
+                  <><strong>Reach for a dummy</strong> when the head can be removed or replaced, or when you're building a new list.</>,
+                  <><strong>Return <code style={S.code}>dummy.next</code></strong>, not <code style={S.code}>head</code>: the old head may be gone.</>,
+                  <><strong>Start <code style={S.code}>prev</code> on the dummy</strong>, not on the head, so the first real node has something before it.</>,
+                  <><strong>Never count or compare the sentinel.</strong> Its value is a placeholder: don't include it in a length, and don't return it.</>,
+                  <><strong>Two sentinels for doubly linked lists</strong>, and check emptiness with <code style={S.code}>head.next is tail</code>.</>,
+                ]} />
+                <div style={{ height: 18 }} />
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────────
+    // TIME & SPACE COMPLEXITY — one interactive section per lesson
+    // Step counts in every visual come from running the algorithm, not from a formula alone.
+    // ─────────────────────────────────────────────────────────────────────────────
+
+    // ── Decimal → Binary: time & space complexity ───────────────────────────────
+    const CX_D2B_MAX = 1000000;
+
+    // Big-O rows. "Best / average / worst" are over all inputs of the same size.
+    const CX_D2B_ROWS = [
+      { op: "Divide by 2, keeping the bits", t: "O(log n)", space: "O(log n)",
+        why: "Each division halves n, so there is one division per bit. There is no early exit and no lucky input: n alone fixes the count. The bits are stored, one per division." },
+      { op: "Divide by 2, only counting or printing", t: "O(log n)", space: "O(1)",
+        why: "Same loop, same number of divisions. You keep just n and a counter. Printing as you go gives the bits lowest first (backwards)." },
+      { op: "Binary → decimal (sum the place values)", t: "O(log n)", space: "O(1)",
+        why: "You visit each of the b bits once, so O(b). A number n has about log₂ n bits, so that is O(log n). All you keep is a running total (the bits are the input)." },
+      { op: "For contrast: count up to n one at a time", t: "O(n)", space: "O(1)",
+        why: "One step for every unit of n. Double n and the work doubles, whereas dividing by 2 needs just one more step." },
+    ];
+
+    function cxD2bClamp(v) {
+      return Math.min(CX_D2B_MAX, Math.max(1, Math.round(v)));
+    }
+
+    // Reads the bits left to right, one loop turn per bit.
+    function cxD2bReadBack(bits) {
+      const turns = [];
+      let total = 0;
+      for (let i = 0; i < bits.length; i++) {
+        const place = 2 ** (bits.length - 1 - i);
+        if (bits[i] === 1) total += place;
+        turns.push({ bit: bits[i], place, total });
+      }
+      return turns;
+    }
+
+    function CxD2bChart({ title, color, n, xMax, yMax, points, value, readout }) {
+      const W = 380, H = 210, L = 78, R = 24, Top = 14, B = 46;
+      const x = (v) => L + (v / xMax) * (W - L - R);
+      const y = (v) => H - B - (v / yMax) * (H - Top - B);
+      const path = points.map(([px, py], i) => `${i ? "L" : "M"}${x(px).toFixed(1)} ${y(py).toFixed(1)}`).join(" ");
+      return (
+        <div style={{ flex: "1 1 300px", minWidth: 0, background: "#0a1519", border: "1px solid #1f3540", borderRadius: 10, padding: "12px 10px 10px" }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color, marginBottom: 6 }}>{title}</div>
+          <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block" }} role="img" aria-label={`${title}. ${readout}`}>
+            {[0, yMax / 2, yMax].map((v) => (
+              <g key={v}>
+                <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#1f3540" />
+                <text x={L - 9} y={y(v) + 4} textAnchor="end" fontSize="12" fill="#9fb2bf" fontFamily="inherit">{v.toLocaleString("en-US")}</text>
+              </g>
+            ))}
+            <line x1={x(n)} x2={x(n)} y1={Top} y2={H - B} stroke="#6f8697" strokeDasharray="3 4" />
+            <path d={path} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" />
+            <circle cx={x(n)} cy={y(value)} r="5.5" fill="#dce6ee" stroke={color} strokeWidth="3" />
+            {[0, xMax / 2, xMax].map((v, i) => (
+              <text key={v} x={x(v)} y={H - B + 18} textAnchor={["start", "middle", "end"][i]} fontSize="12" fill="#9fb2bf" fontFamily="inherit">{v.toLocaleString("en-US")}</text>
+            ))}
+            <text x={(L + W - R) / 2} y={H - 6} textAnchor="middle" fontSize="12" fill="#6f8697" fontFamily="inherit">n (the input)</text>
+          </svg>
+          <div style={{ fontSize: 12, color: "#dce6ee", marginTop: 6, lineHeight: 1.6 }}>{readout}</div>
+        </div>
+      );
+    }
+
+    function CxD2bExplorer({ S }) {
+      const [n, setN] = useState(41);
+      const [text, setText] = useState("41");
+
+      const rows = tcBuildDivideSteps(n);               // really runs the loop
+      const steps = rows.length;
+      const bits = rows.map((r) => r.remainder).reverse();
+      const turns = cxD2bReadBack(bits);
+      const doubled = tcBuildDivideSteps(2 * n).length;
+      const fmt = (v) => v.toLocaleString("en-US");
+
+      const pick = (v) => { const c = cxD2bClamp(v); setN(c); setText(String(c)); };
+      // log-scale slider: 0..1000 maps to 1..1,000,000
+      const pos = Math.round((Math.log10(n) / 6) * 1000);
+      const onSlide = (e) => {
+        const p = Number(e.target.value);
+        let next = cxD2bClamp(10 ** ((p / 1000) * 6));
+        if (next === n && p !== pos) next = n + Math.sign(p - pos); // keep arrow keys moving at small n
+        pick(next);
+      };
+
+      const xMax = [100, 1000, 10000, 100000, CX_D2B_MAX].find((m) => n <= m);
+      const logPoints = [[1, 1]];
+      for (let p = 2; p <= xMax; p *= 2) {
+        const s = tcBuildDivideSteps(p).length;
+        logPoints.push([p, s - 1], [p, s]);             // the staircase jumps at powers of 2
+      }
+      logPoints.push([xMax, tcBuildDivideSteps(xMax).length]);
+      const logTop = Math.ceil((tcBuildDivideSteps(xMax).length + 1) / 2) * 2;
+
+      const label = { fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "#5f98ee" };
+      const box = { background: "#0a1519", border: "1px solid #1f3540", borderRadius: 8 };
+
+      return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 14, padding: "18px 16px" }}>
+          <div style={label}>Try it — pick n and watch it halve</div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+            <label style={{ fontSize: 13, color: "#9fb2bf" }} htmlFor="cxD2bN">n =</label>
+            <input
+              id="cxD2bN" type="number" min={1} max={CX_D2B_MAX} value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                const v = Number(e.target.value);
+                if (e.target.value !== "" && v >= 1) setN(cxD2bClamp(v));
+              }}
+              onBlur={() => setText(String(n))}
+              style={{ ...S.decimalInput, fontSize: 15, width: 120, padding: "6px 8px" }}
+            />
+            <button type="button" style={S.stepperBtn} onClick={() => pick(Math.floor(n / 2))}>n ÷ 2</button>
+            <button type="button" style={S.stepperBtn} onClick={() => pick(n * 2)}>n × 2</button>
+            {[41, 1000, CX_D2B_MAX].map((v) => (
+              <button type="button" key={v} style={S.stepperBtn} onClick={() => pick(v)}>{fmt(v)}</button>
+            ))}
+          </div>
+          <input
+            type="range" min={0} max={1000} value={pos} onChange={onSlide}
+            aria-label="n on a logarithmic scale, 1 to 1,000,000" aria-valuetext={fmt(n)}
+            style={{ width: "100%", accentColor: "#5f98ee" }}
+          />
+
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {rows.map((r, i) => (
+              <div key={i} style={{ ...box, padding: "6px 8px", textAlign: "center", minWidth: 74 }}>
+                <div style={{ fontSize: 10, color: "#6f8697" }}>÷ #{i + 1}</div>
+                <div style={{ fontSize: 12.5, color: "#dce6ee", whiteSpace: "nowrap" }}>{fmt(r.dividend)} → {fmt(r.quotient)}</div>
+                <div style={{ fontSize: 11, color: "#7fd6b0" }}>bit {r.remainder}</div>
+              </div>
+            ))}
+          </div>
+
+          <div aria-live="polite" style={{ ...box, padding: "12px 14px", fontSize: 13, lineHeight: 1.9, color: "#dce6ee" }}>
+            <div>Divisions run: <strong style={{ color: "#7fd6b0", fontSize: 17 }}>{steps}</strong></div>
+            <div style={{ color: "#9fb2bf" }}>Formula: ⌊log₂ {fmt(n)}⌋ + 1 = {Math.floor(Math.log2(n))} + 1 = {Math.floor(Math.log2(n)) + 1}</div>
+            <div style={{ color: "#9fb2bf" }}>Double it: {fmt(2 * n)} takes <strong style={{ color: "#a8d0ff" }}>{doubled}</strong> divisions, just {doubled - steps} more.</div>
+          </div>
+
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            <CxD2bChart
+              title="Divide by 2 — O(log n)" color="#7fd6b0" n={n} xMax={xMax} yMax={logTop}
+              points={logPoints} value={steps}
+              readout={`At n = ${fmt(n)}: ${steps} ${steps === 1 ? "step" : "steps"}. The staircase flattens out.`}
+            />
+            <CxD2bChart
+              title="Count up one by one — O(n)" color="#d08a43" n={n} xMax={xMax} yMax={xMax}
+              points={[[0, 0], [xMax, xMax]]} value={n}
+              readout={`At n = ${fmt(n)}: ${fmt(n)} ${n === 1 ? "step" : "steps"}. The line never flattens.`}
+            />
+          </div>
+          <div style={{ fontSize: 12, color: "#9fb2bf", lineHeight: 1.7 }}>
+            Both charts share the same n axis. Compare the numbers up the side: the left one tops out at {logTop} steps,
+            the right one at {fmt(xMax)}.
+          </div>
+
+          <div style={{ ...label, marginTop: 6 }}>And back again — one loop turn per bit</div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+            {turns.map((t, i) => (
+              <div key={i} style={{ ...box, borderColor: t.bit ? "#2c4f7a" : "#1f3540", padding: "5px 6px", textAlign: "center", minWidth: 68 }}>
+                <div style={{ fontSize: 16, fontWeight: 700, color: t.bit ? "#5f98ee" : "#6f8697" }}>{t.bit}</div>
+                <div style={{ fontSize: 10, color: "#9fb2bf" }}>{t.bit ? "+" : "skip "}{fmt(t.place)}</div>
+                <div style={{ fontSize: 11, color: "#dce6ee" }}>= {fmt(t.total)}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ fontSize: 12.5, color: "#9fb2bf", lineHeight: 1.7 }}>
+            {turns.length} {turns.length === 1 ? "bit" : "bits"} → {turns.length} {turns.length === 1 ? "turn" : "turns"} → {fmt(turns[turns.length - 1].total)}.
+            Reading is as long as writing was: O(log n).
+          </div>
+        </div>
+      );
+    }
+
+    function CxD2bComplexity({ S }) {
+      const th = { textAlign: "left", padding: "9px 10px", fontSize: 10.5, letterSpacing: "0.08em", textTransform: "uppercase", color: "#5f98ee", borderBottom: "1px solid #2c4f7a" };
+      const td = { padding: "9px 10px", fontSize: 12.5, color: "#dce6ee", borderBottom: "1px solid #1f3540", verticalAlign: "top", lineHeight: 1.5 };
+      return (
+        <div style={S.section}>
+          <TcSectionHead S={S}>Time &amp; space complexity</TcSectionHead>
+          <div style={S.card}>
+            <p style={{ ...S.prose, paddingBottom: 14 }}>
+              Here <strong>n</strong> is the number being converted and <strong>b</strong> is how many bits it has:
+              b = ⌊log₂ n⌋ + 1 for n ≥ 1.
+            </p>
+            <style>{`.cxD2b-hint{display:none}@media (max-width:700px){.cxD2b-hint{display:block}}`}</style>
+            <div className="cxD2b-hint" style={{ padding: "0 16px 8px", fontSize: 11.5, color: "#9fb2bf" }}>Scroll the table sideways for average, worst and space →</div>
+            <div style={{ overflowX: "auto", margin: "0 16px", background: "#0a1519", border: "1px solid #1f3540", borderRadius: 8 }}
+              tabIndex={0} role="region" aria-label="Complexity summary table">
+              <table style={{ width: "100%", minWidth: 620, borderCollapse: "collapse", tableLayout: "fixed" }}>
+                <colgroup>
+                  <col style={{ width: "36%" }} />
+                  {[0, 1, 2, 3].map((i) => <col key={i} style={{ width: "16%" }} />)}
+                </colgroup>
+                <thead>
+                  <tr>{["Operation", "Best", "Average", "Worst", "Space"].map((h) => <th key={h} scope="col" style={th}>{h}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {CX_D2B_ROWS.map((r) => (
+                    <tr key={r.op}>
+                      <td style={td}>{r.op}</td>
+                      <td style={td}>{r.t}</td>
+                      <td style={td}>{r.t}</td>
+                      <td style={td}>{r.t}</td>
+                      <td style={{ ...td, color: "#a8d0ff" }}>{r.space}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ul style={S.proseList}>
+              {CX_D2B_ROWS.map((r) => (
+                <li key={r.op} style={S.proseListItem}>
+                  <span style={S.proseListBullet}>›</span>
+                  <strong>{r.op}:</strong> {r.why}
+                </li>
+              ))}
+              <li style={S.proseListItem}>
+                <span style={S.proseListBullet}>›</span>
+                Space means extra memory. This assumes one division or addition costs O(1), which holds for
+                ordinary fixed-size integers but not for enormous big integers.
+              </li>
+            </ul>
+            <div style={{ borderTop: "1px solid #1f3540", marginTop: 18 }}>
+              <CxD2bExplorer S={S} />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ── Two's Complement: time & space complexity ───────────────────────────────
+    function cxTcBits(u, w) {
+      return Array.from({ length: w }, (_, i) => (u >> (w - 1 - i)) & 1);
+    }
+
+    // The lesson's right-to-left carry loop, counting how many bits it visits.
+    function cxTcRipple(bits) {
+      let touched = 0, carry = 1;
+      for (let i = bits.length - 1; i >= 0 && carry; i--) {
+        carry = bits[i];   // 1 + 1 = 0 carry 1 · 0 + 1 = 1 carry 0
+        touched++;
+      }
+      return { touched, fellOff: carry === 1 };
+    }
+
+    // counts[k] = how many of the 2^w patterns make +1 visit exactly k bits
+    function cxTcTally(w) {
+      const counts = new Array(w + 1).fill(0);
+      let total = 0;
+      for (let u = 0; u < 2 ** w; u++) {
+        const t = cxTcRipple(cxTcBits(u, w)).touched;
+        counts[t]++;
+        total += t;
+      }
+      return { counts, avg: total / 2 ** w };
+    }
+
+    // Horizontal bars in real pixels, so labels never scale down or land on a bar.
+    function CxTcBars({ rows, label, leftW = 58, rightW = 58 }) {
+      const ref = React.useRef(null);
+      const [width, setWidth] = useState(300);
+      React.useEffect(() => {
+        const measure = () => ref.current && setWidth(ref.current.clientWidth);
+        measure();
+        const ro = new ResizeObserver(measure);
+        ro.observe(ref.current);
+        return () => ro.disconnect();
+      }, []);
+      const rowH = 20;
+      const max = Math.max(...rows.map(r => r.value));
+      const span = Math.max(40, width - leftW - rightW - 16);
+      return (
+        <div ref={ref} style={{ width: "100%" }}>
+          <svg width={width} height={rows.length * rowH} role="img" aria-label={label}
+               style={{ display: "block" }} fontFamily="inherit" fontSize="11">
+            {rows.map((r, i) => {
+              const len = Math.max(2, (r.value / max) * span);
+              const y = i * rowH;
+              return (
+                <g key={r.name}>
+                  <title>{r.tip}</title>
+                  <rect x="0" y={y} width={width} height={rowH} fill="transparent" />
+                  <text x={leftW} y={y + 14} textAnchor="end" fill={r.on ? "#dce6ee" : "#9fb2bf"}
+                        fontWeight={r.on ? 700 : 400}>{r.name}</text>
+                  <rect x={leftW + 8} y={y + 4} width={len} height={rowH - 8} rx="2"
+                        fill={r.on ? "#7fd6b0" : r.color || "#5f98ee"} />
+                  <text x={leftW + 14 + len} y={y + 14} fill={r.on ? "#7fd6b0" : "#9fb2bf"}
+                        fontWeight={r.on ? 700 : 400}>{r.text}</text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      );
+    }
+
+    function CxTcBitRows({ w, bits, touched, onToggle, run }) {
+      const cols = Math.min(w, 8);
+      return (
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: 4,
+                      maxWidth: cols * 46, width: "100%" }}>
+          {bits.map((b, i) => {
+            const fromRight = w - 1 - i;
+            const hit = touched !== undefined && fromRight < touched;
+            const style = {
+              fontFamily: "inherit", fontSize: 16, fontWeight: 700, height: 36, padding: 0, borderRadius: 7,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              border: `2px solid ${hit ? "#7fd6b0" : b ? "#2c4f7a" : "#1f3540"}`,
+              background: b ? "#13243a" : "#0f1c22",
+              color: b ? "#a8d0ff" : "#9fb2bf",
+              animationDelay: hit ? `${fromRight * 70}ms` : undefined,
+            };
+            return onToggle ? (
+              <button key={i} type="button" style={{ ...style, cursor: "pointer" }} onClick={() => onToggle(i)}
+                      aria-label={`bit worth ${2 ** fromRight}, currently ${b}. Toggle`}>{b}</button>
+            ) : (
+              <div key={`${run}-${i}`} className={hit ? "cx-tc-hit" : undefined} style={style}>{b}</div>
+            );
+          })}
+        </div>
+      );
+    }
+
+    function CxTcComplexity({ S }) {
+      const [w, setW] = useState(8);
+      const [u, setU] = useState(7);
+      const [draft, setDraft] = useState(null);
+
+      const size = 2 ** w;
+      const signed = (x) => (x >= size / 2 ? x - size : x);
+      const bits = cxTcBits(u, w);
+      const after = tcAddOneBits(bits);
+      const { touched, fellOff } = cxTcRipple(bits);
+      const negCarry = cxTcRipple(tcFlipBits(bits)).touched;
+      const tally = React.useMemo(() => cxTcTally(w), [w]);
+
+      const pick = (x) => { setU(((x % size) + size) % size); setDraft(null); };
+      const pickWidth = (next) => {
+        const v = signed(u), half = 2 ** (next - 1);
+        const kept = v >= -half && v < half ? v : 7;
+        setW(next); setU((kept + 2 ** next) % 2 ** next); setDraft(null);
+      };
+      const onType = (e) => {
+        const text = e.target.value;
+        setDraft(text);
+        const n = Number(text);
+        if (text.trim() !== "" && Number.isInteger(n) && n >= -size / 2 && n < size / 2) setU((n + size) % size);
+      };
+
+      const btn = (on) => ({
+        ...S.stepperBtn, background: on ? "#13243a" : "transparent",
+        color: on ? "#a8d0ff" : "#9fb2bf", borderColor: on ? "#5f98ee" : "#1f3540",
+      });
+      const label = { fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "#9fb2bf", textTransform: "uppercase" };
+      const cell = { padding: "8px 4px", borderBottom: "1px solid #1f3540", textAlign: "center", verticalAlign: "middle" };
+      const row = { display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" };
+      const item = (head, body) => (
+        <li style={S.proseListItem}>
+          <span style={S.proseListBullet}>›</span><strong>{head}</strong> {body}
+        </li>
+      );
+      const tone = { "O(1)": "#7fd6b0", "O(w)": "#d08a43" };
+
+      return (
+        <div style={S.section}>
+          <style>{`
+            @keyframes cxTcHit { from { transform: translateY(-5px); box-shadow: 0 0 10px #7fd6b0; } to { transform: none; box-shadow: none; } }
+            .cx-tc-hit { animation: cxTcHit .35s ease-out backwards; }
+            @media (prefers-reduced-motion: reduce) { .cx-tc-hit { animation: none; } }
+          `}</style>
+          <TcSectionHead S={S}>Time &amp; space complexity</TcSectionHead>
+          <div style={S.card}>
+            <div style={{ padding: "12px 12px 0" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, tableLayout: "fixed" }}>
+                <thead>
+                  <tr style={{ color: "#9fb2bf", fontSize: 11 }}>
+                    <th style={{ ...cell, textAlign: "left", width: "36%" }}>Operation</th>
+                    <th style={cell}>Best</th>
+                    <th style={cell}>Average</th>
+                    <th style={cell}>Worst</th>
+                    <th style={cell}>Extra space</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ["Decimal → binary", "O(w)", "O(w)", "O(w)", "O(w)"],
+                    ["Binary → decimal", "O(w)", "O(w)", "O(w)", "O(1)"],
+                    ["Flip every bit", "O(w)", "O(w)", "O(w)", "O(1)"],
+                    ["Add 1 (carry)", "O(1)", "O(1)", "O(w)", "O(1)"],
+                    ["Negate (flip + 1)", "O(w)", "O(w)", "O(w)", "O(1)"],
+                  ].map(([op, ...vals]) => (
+                    <tr key={op}>
+                      <th scope="row" style={{ ...cell, textAlign: "left", fontWeight: 400, color: "#dce6ee" }}>{op}</th>
+                      {vals.map((v, i) => <td key={i} style={{ ...cell, color: tone[v], fontWeight: 700 }}>{v}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p style={{ fontSize: 11.5, lineHeight: 1.6, color: "#9fb2bf", margin: "8px 4px 0" }}>
+                <em>w</em> = number of bits. The bit array itself takes O(w). "Extra" assumes bits are changed
+                in place; the lesson's helpers return a copy, which adds O(w) space.
+              </p>
+            </div>
+
+            <ul style={{ ...S.proseList, paddingBottom: 18 }}>
+              {item("Conversion:", "one step per bit, no early exit. Each bit is either read from the number or added into the total. Writing bits out needs a w-slot array; summing them needs one running total.")}
+              {item("Flip:", "every bit must change, so there is nothing to skip: exactly w steps for any value.")}
+              {item("Add 1, best:", "the last bit is 0. It becomes 1, there is no carry, stop after one step.")}
+              {item("Add 1, worst:", "0111…1 or 1111…1. Every trailing 1 passes the carry left, so all w bits are visited (with 1111…1 the last carry falls off the end).")}
+              {item("Add 1, average:", "going one bit further needs one more trailing 1, which halves the number of values that get there. 1 + ½ + ¼ + … stays below 2 at any width.")}
+              {item("Negate:", "the flip alone already costs w, so a lucky short carry cannot lower the total.")}
+              {item("On real hardware:", <span>a fixed width (8, 32, 64 bits) is handled by one instruction, so these are O(1) in practice. O(w) describes the bit-by-bit method in this lesson. Likewise, the helper <code style={S.code}>tcAddOneBits</code> copies the array first; the O(1) above counts only its carry loop.</span>)}
+            </ul>
+
+            <div style={{ padding: "0 12px 12px", display: "flex", flexDirection: "column", gap: 12 }}>
+              <div style={S.stepperCard}>
+                <div style={S.stepperTitle}>How far does the carry ripple?</div>
+                <div style={row} role="group" aria-label="word width">
+                  <span style={label}>Width</span>
+                  {[4, 8, 16].map(n => (
+                    <button key={n} type="button" style={btn(w === n)} aria-pressed={w === n}
+                            onClick={() => pickWidth(n)}>{n}-bit</button>
+                  ))}
+                </div>
+                <div style={row}>
+                  <label style={label} htmlFor="cx-tc-value">Value</label>
+                  <button type="button" style={btn(false)} onClick={() => pick(u - 1)} aria-label="decrease value">−</button>
+                  <input id="cx-tc-value" type="text" inputMode="text" value={draft === null ? signed(u) : draft}
+                         onChange={onType} onBlur={() => setDraft(null)}
+                         style={{ ...S.decimalInput, fontSize: 15, width: 92, padding: "5px 8px", background: "#0f1c22" }} />
+                  <button type="button" style={btn(false)} onClick={() => pick(u + 1)} aria-label="increase value">+</button>
+                  <span style={{ fontSize: 11, color: "#9fb2bf" }}>{-size / 2} to {size / 2 - 1}</span>
+                </div>
+                <div style={row}>
+                  <button type="button" style={btn(false)} onClick={() => pick(size / 2 - 2)}>best: 0111…10</button>
+                  <button type="button" style={btn(false)} onClick={() => pick(size / 2 - 1)}>worst: 0111…1</button>
+                  <button type="button" style={btn(false)} onClick={() => pick(size - 1)}>worst: 1111…1</button>
+                </div>
+
+                <div style={label}>Before (click a bit)</div>
+                <CxTcBitRows w={w} bits={bits} onToggle={(i) => pick(u ^ (1 << (w - 1 - i)))} />
+                <div style={label}>After +1 (green = touched)</div>
+                <CxTcBitRows w={w} bits={after} touched={touched} run={`${w}-${u}`} />
+
+                <p style={S.stepperDesc} aria-live="polite">
+                  <strong style={{ color: "#7fd6b0" }}>+1 touched {touched} of {w} bits.</strong>{" "}
+                  {fellOff
+                    ? "Every bit was 1, so the carry ran off the left end and the word wrapped to 0."
+                    : `${touched - 1} trailing 1${touched === 2 ? "" : "s"} turned to 0, then one 0 turned to 1 and absorbed the carry.`}
+                  {!fellOff && u === size / 2 - 1 && " The result wrapped to the most negative number (signed overflow)."}
+                  <br />
+                  Flip: <strong style={{ color: "#d08a43" }}>{w} steps</strong> (always). Negate: {w} flips + {negCarry} carry
+                  step{negCarry === 1 ? "" : "s"} = <strong style={{ color: "#d08a43" }}>{w + negCarry}</strong>.
+                </p>
+              </div>
+
+              <div style={S.stepperCard}>
+                <div style={S.stepperTitle}>All {size.toLocaleString("en-US")} values: bits touched by +1</div>
+                <CxTcBars
+                  label={`Number of ${w}-bit values by bits touched: ` + tally.counts.slice(1).map((c, i) => `${i + 1} bits, ${c}`).join("; ")}
+                  rows={tally.counts.slice(1).map((c, i) => ({
+                    name: `${i + 1} bit${i ? "s" : ""}`, value: c, text: c.toLocaleString("en-US"), on: i + 1 === touched,
+                    tip: `${c} of ${size} values touch ${i + 1} bit${i ? "s" : ""} (${+(100 * c / size).toFixed(3)}%)`,
+                  }))}
+                />
+                <p style={S.stepperDesc}>
+                  The highlighted bar is your current value. {100 * (tally.counts[1] + tally.counts[2]) / size}% of values
+                  stop within 2 bits; only 2 reach all {w}. Average:{" "}
+                  <strong style={{ color: "#7fd6b0" }}>{+tally.avg.toFixed(5)} bits</strong>. Counting upward through
+                  every value therefore costs under 2 steps per +1 (amortized O(1)).
+                </p>
+              </div>
+
+              <div style={S.stepperCard}>
+                <div style={S.stepperTitle}>Grow the width: flip vs. average +1</div>
+                <CxTcBars
+                  label="Flip takes w steps at widths 4 to 64, while the average add-one stays below 2 steps"
+                  leftW={92} rightW={40}
+                  rows={[4, 8, 16, 32, 64].flatMap(n => {
+                    const avg = +(2 - 2 ** (1 - n)).toFixed(3);
+                    return [
+                      { name: `${n}-bit flip`, value: n, text: String(n), color: "#d08a43", tip: `Flipping ${n} bits: ${n} steps` },
+                      { name: "avg +1", value: avg, text: avg < 2 ? String(avg) : "<2", tip: `Average +1 at ${n} bits: just under 2 steps` },
+                    ];
+                  })}
+                />
+                <p style={S.stepperDesc}>
+                  Doubling the width doubles the flip (linear, O(w)). The average +1 barely moves: it is
+                  2 − 2<sup>1−w</sup> (flat, O(1)).
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ── Union-Find: time & space complexity ──────────────────────────────────────
+    const CX_UF_ROWS = [
+      { v: "No optimizations", best: "O(1)", am: "O(n)", worst: "O(n)", space: "O(n)",
+        why: "find walks one pointer per level, and nothing stops a tree from becoming a chain of n nodes: n − 1 hops, every single time." },
+      { v: "Union by rank only", best: "O(1)", am: "O(log n)", worst: "O(log n)", space: "O(n)",
+        why: "A root only reaches rank r by merging two roots of rank r − 1, so it holds at least 2ʳ nodes. With n nodes, height ≤ rank ≤ log₂ n." },
+      { v: "Path compression only", best: "O(1)", am: "O(log n)", worst: "O(n)", space: "O(n)",
+        why: "One find can still walk a long chain, but it repoints every node it passed at the root. The expensive walk pays for cheap later ones, so the average over a long sequence is O(log n)." },
+      { v: "Both (this solution)", best: "O(1)", am: "O(α(n))", worst: "O(log n)", space: "O(n)",
+        why: "Rank keeps trees shallow and compression keeps flattening them. Tarjan's analysis: any m operations cost O(m · α(n)) in total. A single find can still take up to log₂ n hops." },
+      { v: "LC 684, all n edges", best: "O(n)", am: "O(n · α(n))", worst: "O(n · α(n))", space: "O(n)", total: true,
+        why: "Building parent[] and rank[] is O(n), then at most n unions, each two finds plus O(1) work. α(n) ≤ 4 in practice, so it behaves as O(n). Space is two arrays of n + 1, plus a recursion stack of O(log n)." },
+    ];
+
+    // parent[] → root, counting pointer hops; optionally repoint the path at the root
+    function cxUfFind(parent, x, compress) {
+      let root = x, hops = 0;
+      while (parent[root] !== root) { root = parent[root]; hops++; }
+      if (compress) {
+        while (parent[x] !== root) { const next = parent[x]; parent[x] = root; x = next; }
+      }
+      return { root, hops };
+    }
+
+    // Edges [1,2], [1,3], … [1,n] with no rank: the old root always goes under the new node.
+    function cxUfChain(n) {
+      const parent = Array.from({ length: n + 1 }, (_, i) => i);
+      for (let k = 2; k <= n; k++) parent[cxUfFind(parent, 1, false).root] = k;
+      return parent;
+    }
+
+    function cxUfSequence(kind, n) {
+      let seed = 7;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return 1 + (seed % n); };
+      const unions = [];
+      if (kind === "chain") for (let k = 2; k <= n; k++) unions.push([1, k]);
+      if (kind === "pairs") for (let s = 1; s < n; s *= 2) for (let i = 1; i + s <= n; i += 2 * s) unions.push([i, i + s]);
+      if (kind === "random") for (let k = 1; k < n; k++) unions.push([rand(), rand()]);
+      return { unions, finds: Array.from({ length: 2 * n }, rand) };
+    }
+
+    function cxUfRun(n, seq, useRank, compress) {
+      const parent = Array.from({ length: n + 1 }, (_, i) => i);
+      const rank = new Array(n + 1).fill(0);
+      let hops = 0;
+      const find = (x) => { const r = cxUfFind(parent, x, compress); hops += r.hops; return r.root; };
+      seq.unions.forEach(([x, y]) => {
+        let a = find(x), b = find(y);
+        if (a === b) return;
+        if (!useRank) { parent[a] = b; return; }
+        if (rank[a] < rank[b]) [a, b] = [b, a];
+        parent[b] = a;
+        if (rank[a] === rank[b]) rank[a]++;
+      });
+      let height = 0;
+      for (let i = 1; i <= n; i++) height = Math.max(height, cxUfFind(parent, i, false).hops);
+      seq.finds.forEach(find);
+      return { hops, height };
+    }
+
+    // α(n) = smallest k with A_k(1) ≥ n, where A_0(j) = j + 1 and A_k(j) applies A_(k−1) j + 1 times to j.
+    function cxUfAck(k, j) {
+      if (k === 0) return j + 1;
+      let x = j;
+      for (let i = 0; i <= j; i++) x = cxUfAck(k - 1, x);
+      return x;
+    }
+    function cxUfAlpha(n) {
+      for (let k = 0; k <= 3; k++) if (cxUfAck(k, 1) >= n) return k;
+      return 4; // A_4(1) is far beyond 10^80
+    }
+
+    function CxUfChainDemo({ S }) {
+      const [n, setN] = useState(10);
+      const [compress, setCompress] = useState(false);
+      const [parent, setParent] = useState(() => cxUfChain(10));
+      const [walk, setWalk] = useState(null); // { path, at, after, compress }
+      const [log, setLog] = useState([]);
+      const calm = React.useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+      const done = !!walk && walk.at >= walk.path.length - 1;
+      const busy = !!walk && !done;
+
+      React.useEffect(() => {
+        if (!walk) return;
+        if (walk.at < walk.path.length - 1) {
+          const t = setTimeout(() => setWalk(w => w && { ...w, at: w.at + 1 }), 220);
+          return () => clearTimeout(t);
+        }
+        setParent(walk.after);
+      }, [walk]);
+
+      const reset = (size) => { setN(size); setParent(cxUfChain(size)); setWalk(null); setLog([]); };
+      const run = (x) => {
+        if (busy) return;
+        const path = [x];
+        while (parent[path[path.length - 1]] !== path[path.length - 1]) path.push(parent[path[path.length - 1]]);
+        const after = parent.slice();
+        const { hops } = cxUfFind(after, x, compress);
+        const rewired = after.filter((p, i) => p !== parent[i]).length;
+        setLog(l => [{ x, hops, rewired }, ...l].slice(0, 4));
+        setWalk({ path, at: calm ? path.length - 1 : 0, after });
+      };
+
+      // node n (the root) sits in the middle, the others round the ring
+      const pos = (i) => {
+        if (i === n) return { x: 180, y: 180 };
+        const a = -Math.PI / 2 + (2 * Math.PI * (i - 1)) / (n - 1);
+        return { x: 180 + 148 * Math.cos(a), y: 180 + 148 * Math.sin(a) };
+      };
+      const R = 16;
+      const visited = walk ? walk.path.slice(0, walk.at + 1) : [];
+      const ids = Array.from({ length: n }, (_, i) => i + 1);
+      const btn = (off) => ({ ...S.stepperBtn, ...(off ? S.stepperBtnDisabled : {}) });
+
+      return (
+        <div style={S.stepperCard}>
+          <div style={S.stepperTitle}>Build the worst case, then run find</div>
+          <p style={S.stepperDesc}>
+            Without rank, the edges <code style={S.code}>[1,2], [1,3] … [1,{n}]</code> make a chain: 1 → 2 → … → {n}.
+            Run <code style={S.code}>find(1)</code> twice, then turn compression on and run it twice more.
+          </p>
+          <label style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 12 }}>
+            <span style={{ whiteSpace: "nowrap", minWidth: 62 }}>n = {n}</span>
+            <input type="range" min="4" max="16" value={n} onChange={e => reset(+e.target.value)}
+              style={{ flex: 1, accentColor: "#5f98ee" }} aria-label="number of nodes" />
+          </label>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+            <button style={btn(busy)} disabled={busy} onClick={() => run(1)}>run find(1)</button>
+            <button style={{ ...btn(busy), ...(compress ? { background: "#11261f", borderColor: "#7fd6b0", color: "#7fd6b0" } : {}) }}
+              disabled={busy} aria-pressed={compress} onClick={() => setCompress(c => !c)}>
+              path compression: {compress ? "on" : "off"}
+            </button>
+            <button style={btn(false)} onClick={() => reset(n)}>rebuild chain</button>
+          </div>
+          <svg viewBox="0 0 360 360" width="100%" style={{ display: "block", maxWidth: 390, margin: "0 auto" }}
+            role="group" aria-label={`Union-find forest with ${n} nodes. Choose a node to run find on it.`}>
+            <defs>
+              {[["cx-uf-mk", "#5f7f9a"], ["cx-uf-mk-on", "#d08a43"]].map(([id, c]) => (
+                <marker key={id} id={id} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8"
+                  markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M1 1L9 5L1 9z" fill={c} />
+                </marker>
+              ))}
+            </defs>
+            {ids.filter(i => parent[i] !== i).map(i => {
+              const a = pos(i), b = pos(parent[i]);
+              const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy), p = R + 2;
+              // once the find is over, light the current pointer of every node it walked
+              const on = done ? visited.includes(i) : visited.some((v, k) => v === i && visited[k + 1] === parent[i]);
+              return (
+                <line key={i} x1={a.x + p * dx / L} y1={a.y + p * dy / L} x2={b.x - p * dx / L} y2={b.y - p * dy / L}
+                  stroke={on ? "#d08a43" : "#5f7f9a"} strokeWidth={on ? 2.5 : 1.5}
+                  markerEnd={`url(#cx-uf-mk${on ? "-on" : ""})`} />
+              );
+            })}
+            {ids.map(i => {
+              const { x, y } = pos(i);
+              return (
+                <g key={i} role="button" tabIndex="0" aria-label={`run find(${i})`} style={{ cursor: busy ? "default" : "pointer" }}
+                  onClick={() => run(i)}
+                  onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); run(i); } }}>
+                  <UFNode x={x} y={y} r={R} label={i} color={parent[i] === i ? "green" : visited.includes(i) ? "amber" : "blue"} />
+                </g>
+              );
+            })}
+          </svg>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", fontSize: 11, color: "#9fb2bf" }}>
+            <span><span style={{ color: "#7fd6b0" }}>●</span> root</span>
+            <span><span style={{ color: "#d08a43" }}>●</span> walked by the last find</span>
+            <span>Click or Tab to any node to run find from it.</span>
+          </div>
+          <div aria-live="polite" style={{ background: "#0f1c22", border: "1px solid #1f3540", borderRadius: 8, padding: "10px 14px", fontSize: 12, lineHeight: 1.9, minHeight: 100 }}>
+            {log.length === 0 && <span style={{ color: "#9fb2bf" }}>No finds yet.</span>}
+            {log.map((e, k) => (
+              <div key={log.length - k} style={{ color: k === 0 ? "#dce6ee" : "#8598a6" }}>
+                find({e.x}): <strong style={{ color: k === 0 ? "#a8d0ff" : "inherit" }}>{e.hops} {e.hops === 1 ? "hop" : "hops"}</strong>
+                {e.rewired > 0 ? `, repointed ${e.rewired} ${e.rewired === 1 ? "node" : "nodes"} at the root` : ""}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function CxUfCompare({ S }) {
+      const [exp, setExp] = useState(8);
+      const [kind, setKind] = useState("chain");
+      const n = 2 ** exp;
+      const results = React.useMemo(() => {
+        const seq = cxUfSequence(kind, n);
+        return [["no optimizations", false, false], ["rank only", true, false], ["compression only", false, true], ["both", true, true]]
+          .map(([name, r, c]) => ({ name, ...cxUfRun(n, seq, r, c) }));
+      }, [kind, n]);
+      const max = Math.max(1, ...results.map(r => r.hops));
+      const kinds = [["chain", "edges [1,k]"], ["pairs", "merge equal halves"], ["random", "random edges"]];
+
+      return (
+        <div style={S.stepperCard}>
+          <div style={S.stepperTitle}>Same work, four versions</div>
+          <p style={S.stepperDesc}>
+            Each version runs the same unions on n = {n.toLocaleString()} nodes, then {(2 * n).toLocaleString()} finds
+            on random nodes. Every parent pointer followed counts as one hop.
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }} role="group" aria-label="union order">
+            {kinds.map(([k, label]) => (
+              <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}
+                style={{ ...S.stepperBtn, ...(kind === k ? { background: "#13243a", color: "#a8d0ff", borderColor: "#5f98ee" } : {}) }}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <label style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 12 }}>
+            <span style={{ whiteSpace: "nowrap", minWidth: 62 }}>n = {n}</span>
+            <input type="range" min="4" max="12" value={exp} onChange={e => setExp(+e.target.value)}
+              style={{ flex: 1, accentColor: "#5f98ee" }} aria-label="number of nodes, as a power of two" />
+          </label>
+          {results.map((r, i) => (
+            <div key={r.name}>
+              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "0 12px", fontSize: 12, marginBottom: 4 }}>
+                <span>{r.name}</span>
+                <span style={{ color: "#a8d0ff", fontWeight: 700 }}>{r.hops.toLocaleString()} hops</span>
+              </div>
+              <div style={{ height: 8, background: "#0f1c22", borderRadius: 4, overflow: "hidden" }}>
+                <div style={{ height: "100%", width: `${100 * r.hops / max}%`, minWidth: 2, borderRadius: 4, background: ["#e8707a", "#d08a43", "#b49cf0", "#7fd6b0"][i] }} />
+              </div>
+              <div style={{ fontSize: 11, color: "#8598a6", marginTop: 3 }}>
+                {(r.hops / (3 * n)).toFixed(2)} hops per operation · tallest tree after the unions: {r.height}
+              </div>
+            </div>
+          ))}
+          <p style={{ fontSize: 12, color: "#9fb2bf", lineHeight: 1.7 }}>
+            log₂ n = {exp}: with rank, the height never passes it. “Merge equal halves” is the order that makes
+            rank-only trees as tall as they can get. An operation here is one union or one find.
+          </p>
+        </div>
+      );
+    }
+
+    function CxUfComplexity({ S }) {
+      const alphaRows = [["4", 4, 2], ["16", 16, 4], ["1,000", 1e3, Math.log2(1e3)], ["1,000,000", 1e6, Math.log2(1e6)],
+        ["10⁹", 1e9, Math.log2(1e9)], ["10⁸⁰", 1e80, Math.log2(1e80)]];
+      const cols = [["best", "best op"], ["am", "amortized per op"], ["worst", "worst single op"], ["space", "space"]];
+      const cell = { padding: "9px 10px", borderTop: "1px solid #1f3540", textAlign: "left", whiteSpace: "nowrap" };
+      return (
+        <div style={S.section}>
+          <style>{`
+            .cx-uf-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+            .cx-uf-table thead th { color: #9fb2bf; font-weight: 500; font-size: 11px; }
+            @media (max-width: 600px) {
+              .cx-uf-table thead { display: none; }
+              .cx-uf-table, .cx-uf-table tbody { display: block; }
+              .cx-uf-table tr { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #1f3540; padding: 8px 0; }
+              .cx-uf-table tbody th { grid-column: 1 / -1; }
+              .cx-uf-table tbody th, .cx-uf-table tbody td { border-top: 0 !important; padding: 4px 10px !important; white-space: normal !important; }
+              .cx-uf-table td::before { content: attr(data-label); display: block; font-size: 10px; color: #8598a6; }
+            }
+          `}</style>
+          <TcSectionHead S={S}>Time &amp; space complexity</TcSectionHead>
+          <div style={S.card}>
+            <div style={{ padding: "8px 10px 0" }}>
+              <table className="cx-uf-table">
+                <thead>
+                  <tr>
+                    <th style={{ ...cell, borderTop: 0 }}>variant</th>
+                    {cols.map(([k, label]) => <th key={k} style={{ ...cell, borderTop: 0 }}>{label}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {CX_UF_ROWS.map(r => (
+                    <tr key={r.v} style={r.total ? { background: "#0a1519" } : undefined}>
+                      <th scope="row" style={{ ...cell, color: r.total ? "#7fd6b0" : "#dce6ee" }}>{r.v}</th>
+                      {cols.map(([k, label]) => (
+                        <td key={k} data-label={label} style={{ ...cell, color: k === "am" ? "#a8d0ff" : "#c0ced8", fontWeight: k === "am" ? 700 : 400 }}>{r[k]}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p style={{ ...S.captionDivider, paddingTop: 12, paddingBottom: 0 }}>
+              <strong style={{ color: "#dce6ee" }}>Worst</strong> is the most one call can cost.{" "}
+              <strong style={{ color: "#dce6ee" }}>Amortized</strong> is the total for a long run of calls divided by how many there were.
+              A union is two finds plus O(1), so it has the same bounds as find.
+            </p>
+            <ul style={S.proseList}>
+              {CX_UF_ROWS.map(r => (
+                <li key={r.v} style={S.proseListItem}>
+                  <span style={S.proseListBullet}>›</span>
+                  <strong>{r.v}:</strong> {r.why}
+                </li>
+              ))}
+            </ul>
+            <div style={{ padding: "18px 20px 0", display: "flex", flexDirection: "column", gap: 18 }}>
+              <CxUfChainDemo S={S} />
+              <CxUfCompare S={S} />
+              <div style={S.stepperCard}>
+                <div style={S.stepperTitle}>Why <span style={{ textTransform: "none" }}>α(n)</span> counts as a constant</div>
+                <p style={S.stepperDesc}>
+                  α is the inverse Ackermann function. Ackermann grows absurdly fast (A₁(1) = {cxUfAck(1, 1)}, A₂(1) = {cxUfAck(2, 1)},
+                  A₃(1) = {cxUfAck(3, 1)}, A₄(1) has far more than 80 digits), so its inverse barely moves.
+                </p>
+                <table style={{ borderCollapse: "collapse", fontSize: 12, width: "100%" }}>
+                  <thead>
+                    <tr style={{ color: "#9fb2bf" }}>
+                      {["n", "log₂ n", "α(n)"].map(h => <th key={h} style={{ ...cell, borderTop: 0, fontWeight: 500 }}>{h}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {alphaRows.map(([label, n, lg]) => (
+                      <tr key={label}>
+                        <td style={cell}>{label}</td>
+                        <td style={{ ...cell, color: "#d08a43" }}>{Math.round(lg)}</td>
+                        <td style={{ ...cell, color: "#7fd6b0", fontWeight: 700 }}>{cxUfAlpha(n)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p style={{ fontSize: 11, color: "#8598a6", lineHeight: 1.7 }}>
+                  log₂ n is rounded. Textbooks define α in slightly different ways; all of them stay tiny for any input you could store.
+                </p>
+              </div>
+            </div>
+            <div style={{ height: 20 }} />
+          </div>
+        </div>
+      );
+    }
+
+// ── Bit Operations: time & space complexity ─────────────────────────────────
+const CX_BIT_MONO = "'Fira Code', ui-monospace, monospace";
+
+const CX_BIT_CSS = `
+.cxbit-bytes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cxbit-loops { display: grid; gap: 12px; }
+.cxbit-table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.6; }
+.cxbit-table th { text-align: left; font-weight: 400; color: #6f8697; padding: 8px 10px; border-bottom: 1px solid #1f3540; }
+.cxbit-table td { vertical-align: top; padding: 9px 10px; border-bottom: 1px solid #1f3540; }
+.cxbit-wrap button:focus-visible, .cxbit-wrap input:focus-visible { outline: 2px solid #a8d0ff; outline-offset: 2px; }
+@media (max-width: 700px) { .cxbit-bytes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .cxbit-table thead { display: none; }
+  .cxbit-table, .cxbit-table tbody, .cxbit-table tr, .cxbit-table td { display: block; }
+  .cxbit-table tr { padding: 10px 0; border-bottom: 1px solid #1f3540; }
+  .cxbit-table td { border: 0; padding: 2px 0; width: auto !important; }
+  .cxbit-table td[data-label]::before { content: attr(data-label) ": "; color: #6f8697; }
+}
+@media (max-width: 460px) { .cxbit-input { grid-template-columns: minmax(0, 1fr); } }
+`;
+
+// [operation, time, space, why]
+const CX_BIT_ROWS = [
+  ["a & b,  a | b,  a ^ b,  ~a", "O(1)", "O(1)", "Every column is independent (no carries), so the hardware computes the whole word at once."],
+  ["a << s,  a >> s", "O(1)", "O(1)", "The CPU slides all bits s places in a single instruction, whatever s is."],
+  ["check / set / clear / toggle bit i", "O(1)", "O(1)", "One shift to build the mask, then one or two operators. No searching for bit i."],
+  ["is power of 2", "O(1)", "O(1)", "A power of 2 has one set bit; a single n & (n − 1) removes it and leaves 0."],
+  ["n & -n  (lowest set bit)", "O(1)", "O(1)", "-n is ~n + 1: it agrees with n only at the lowest 1."],
+  ["n & (n − 1)  (clear lowest)", "O(1)", "O(1)", "Subtracting 1 flips the lowest 1 and the 0s below it; AND wipes them."],
+  ["XOR swap,  is odd (n & 1)", "O(1)", "O(1)", "A fixed number of operators: three XORs, or one AND."],
+  ["popcount: bin(n).count('1')", "O(log n)", "O(log n)", "Builds a string with one character per bit, then scans it. Same in best, average and worst case."],
+  ["popcount: shift-right loop", "O(log n)", "O(1)", "One iteration per bit up to the highest 1, zeros included. Same in best, average and worst case."],
+  ["popcount: Kernighan n &= n − 1", "O(s), s = set bits.  Best O(1) · average O(log n) · worst O(log n)", "O(1)", "Each iteration deletes exactly one 1. A random number has about half its bits set, so average is about half the worst case: same Big-O."],
+  ["popcount: n.bit_count()  (3.10+)", "O(log n); O(1) for word-sized n", "O(1)", "Built in: counts a whole 30-bit internal digit at a time in C. The one to use when available."],
+];
+
+const cxBitLen = (n) => (n === 0 ? 0 : 32 - Math.clz32(n));
+
+// Run both loops for real; each entry is one iteration.
+function cxBitShiftRun(n) {
+  const steps = [];
+  let x = n >>> 0, count = 0;
+  while (x) {
+    count += x & 1;
+    steps.push({ pos: steps.length, bit: x & 1, count, x: x >>> 1 });
+    x >>>= 1;
+  }
+  return steps;
+}
+
+function cxBitKernRun(n) {
+  const steps = [];
+  let x = n >>> 0;
+  while (x) {
+    const next = (x & (x - 1)) >>> 0;
+    steps.push({ pos: cxBitLen((x ^ next) >>> 0) - 1, bit: 1, count: steps.length + 1, x: next });
+    x = next;
+  }
+  return steps;
+}
+
+function cxBitParse(text) {
+  const t = text.trim().replace(/_/g, "").toLowerCase();
+  if (!/^(0b[01]+|0x[0-9a-f]+|\d+)$/.test(t)) return null;
+  const v = Number(t);
+  return v <= 0xffffffff ? v : null;
+}
+
+const cxBitBtn = (S, off) => ({ ...S.stepperBtn, ...(off ? S.stepperBtnDisabled : null) });
+const cxBitChip = (on) => ({
+  fontFamily: "inherit", fontSize: 12, padding: "6px 11px", borderRadius: 6, cursor: "pointer",
+  border: `1px solid ${on ? "#5f98ee" : "#1f3540"}`, background: on ? "#13243a" : "#0a1519",
+  color: on ? "#a8d0ff" : "#9fb2bf",
+});
+
+// 32 bits as four bytes; `look(pos)` styles each fixed-width cell.
+function CxBitWord({ look, onToggle, className = "" }) {
+  return (
+    <div className={`cxbit-bytes ${className}`}>
+      {[3, 2, 1, 0].map((byte) => (
+        <div key={byte}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(8, minmax(0, 1fr))", gap: 2 }}>
+            {[7, 6, 5, 4, 3, 2, 1, 0].map((k) => {
+              const pos = byte * 8 + k;
+              const { ch, color, bg, border } = look(pos);
+              const style = {
+                fontFamily: "inherit", fontSize: 13, height: 30, padding: 0, minWidth: 0, borderRadius: 4,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                color, background: bg, border: `1px solid ${border}`,
+              };
+              return onToggle
+                ? <button key={pos} type="button" style={{ ...style, cursor: "pointer" }} aria-pressed={ch === "1"}
+                    aria-label={`bit ${pos}`} onClick={() => onToggle(pos)}>{ch}</button>
+                : <span key={pos} style={style}>{ch}</span>;
+            })}
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "#6f8697", marginTop: 2 }}>
+            <span>{byte * 8 + 7}</span><span>{byte * 8}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function CxBitParallel({ S }) {
+  const A = 0b10110110, B = 0b11010101;
+  const OPS = { "&": (a, b) => a & b, "|": (a, b) => a | b, "^": (a, b) => a ^ b };
+  const [op, setOp] = useState("&");
+  const [loop, setLoop] = useState(false);
+  const [done, setDone] = useState(0); // columns computed so far
+  const [bits, setBits] = useState(31);
+  const result = OPS[op](A, B);
+  const steps = loop ? done : done ? 1 : 0;
+  const finished = done === 8;
+  const press = () => setDone(finished ? 0 : loop ? done + 1 : 8);
+  const digits = Math.ceil(bits / 30);
+
+  const row = (label, value, isResult) => (
+    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+      <span style={{ width: 44, textAlign: "right", fontSize: 12, color: "#9fb2bf" }}>{label}</span>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(8, 28px)", gap: 3 }}>
+        {toBin(value).split("").map((ch, i) => {
+          const col = 7 - i; // bit position
+          const lit = loop ? col === done - 1 : done === 8;
+          const shown = !isResult || col < done;
+          return (
+            <span key={i} style={{
+              height: 28, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 4, fontSize: 14,
+              border: `1px solid ${lit ? "#7fd6b0" : "#1f3540"}`, background: lit ? "#12302a" : "#0f1c22",
+              color: !shown ? "#6f8697" : ch === "1" ? "#dce6ee" : "#6f8697",
+            }}>{shown ? ch : "?"}</span>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  return (
+    <div style={S.stepperCard}>
+      <div style={S.stepperTitle}>Why one operator is O(1)</div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {Object.keys(OPS).map((k) => (
+          <button key={k} type="button" aria-pressed={op === k} style={cxBitChip(op === k)}
+            onClick={() => { setOp(k); setDone(0); }}>a {k} b</button>
+        ))}
+        {[[false, "hardware: all at once"], [true, "imagined: one bit at a time"]].map(([v, label]) => (
+          <button key={label} type="button" aria-pressed={loop === v} style={cxBitChip(loop === v)}
+            onClick={() => { setLoop(v); setDone(0); }}>{label}</button>
+        ))}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        {row("a", A)}
+        {row("b", B)}
+        {row(`a ${op} b`, result, true)}
+      </div>
+      <div style={S.stepperNav}>
+        <button type="button" style={cxBitBtn(S)} onClick={press}>{finished ? "Reset" : loop ? "Next bit" : "Run"}</button>
+        <span style={S.stepperBadge} aria-live="polite">steps taken: {steps}</span>
+      </div>
+      <p style={S.stepperDesc}>
+        {loop
+          ? "A loop would need one step per column: 8 here, 32 for a 32-bit word."
+          : "No column needs anything from its neighbour, so all columns are computed side by side in one step. A real register does 32 or 64 of them this way."}
+      </p>
+
+      <div style={{ borderTop: "1px solid #1f3540", paddingTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ fontSize: 12, color: "#dce6ee", lineHeight: 1.7 }}>
+          <strong style={{ color: "#d08a43" }}>Python's catch:</strong> an <code style={S.code}>int</code> has no fixed width. CPython
+          stores it as k internal digits (typically 30 bits each) and an operator walks those digits: O(k), where k ≈ log₂n / 30.
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+          <span style={{ fontSize: 12, color: "#9fb2bf" }}>bits in n:</span>
+          {[31, 63, 300, 1200].map((v) => (
+            <button key={v} type="button" aria-pressed={bits === v} style={cxBitChip(bits === v)} onClick={() => setBits(v)}>{v}</button>
+          ))}
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 3 }} aria-hidden="true">
+          {Array.from({ length: digits }, (_, i) => (
+            <span key={i} style={{ width: 14, height: 18, borderRadius: 3, border: "1px solid #2c4f7a", background: "#13243a" }} />
+          ))}
+        </div>
+        <div style={{ fontSize: 12, color: "#9fb2bf", lineHeight: 1.7 }} aria-live="polite">
+          {bits} bits → <span style={{ color: "#a8d0ff" }}>k = {digits} digits</span> to walk.
+          For LeetCode-sized values (up to about 2⁶³) k is at most 3, so treat every operator as O(1).
+          It matters for huge bitmasks: <code style={S.code}>1 &lt;&lt; i</code> builds an i-bit number, so it costs O(i / 30) time and space.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CxBitRace({ S }) {
+  const [n, setN] = useState(0b10010001);
+  const [text, setText] = useState("0b10010001");
+  const [t, setT] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const shift = cxBitShiftRun(n);
+  const kern = cxBitKernRun(n);
+  const last = Math.max(shift.length, kern.length);
+  const bad = cxBitParse(text) === null;
+
+  React.useEffect(() => {
+    if (!playing) return;
+    if (t >= last) { setPlaying(false); return; }
+    const id = setTimeout(() => setT(t + 1), 450);
+    return () => clearTimeout(id);
+  }, [playing, t, last]);
+
+  const load = (v, label) => { setN(v); setText(label); setT(0); setPlaying(false); };
+  const PRESETS = [
+    [1, "0b1", "0b1"], [128, "0b10000000", "0b10000000"], [255, "0b11111111", "0b11111111"],
+    [2147483647, "2147483647", "2³¹ − 1"], [2147483648, "2147483648", "2³¹"],
+  ];
+  const bitOf = (v, pos) => (v >>> pos) & 1;
+
+  const panel = (title, run, color, tint, isKern) => {
+    const done = Math.min(t, run.length);
+    const cur = done ? run[done - 1] : null;
+    const visited = new Set(run.slice(0, done).map((s) => s.pos));
+    const look = (pos) => {
+      const now = cur && cur.pos === pos;
+      const seen = visited.has(pos);
+      return {
+        ch: isKern && seen ? "0" : String(bitOf(n, pos)),
+        color: now ? "#f2f6fa" : seen ? color : bitOf(n, pos) ? "#dce6ee" : "#6f8697",
+        bg: now ? tint : "#0f1c22",
+        border: now || seen ? color : "#1f3540",
+      };
+    };
+    let msg = "Not started.";
+    if (cur) {
+      msg = isKern
+        ? `Cleared bit ${cur.pos}, the lowest 1 left. n is now ${cur.x}.`
+        : `Tested bit ${cur.pos}: it was ${cur.bit}. n >>= 1 leaves ${cur.x}.`;
+    }
+    if (done === run.length) msg = run.length ? `${msg} n is 0: stop.` : "n is 0, so the loop never runs.";
+    return (
+      <div style={{ border: "1px solid #1f3540", borderRadius: 8, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 8, fontSize: 12 }}>
+          <span style={{ color, fontWeight: 700 }}>{title}</span>
+          <span style={{ color: "#9fb2bf" }}>
+            iterations <strong style={{ color }}>{done}</strong> / {run.length} · count {cur ? cur.count : 0}
+          </span>
+        </div>
+        <CxBitWord look={look} />
+        <div style={{ fontSize: 12, color: "#9fb2bf", lineHeight: 1.6 }}>{msg}</div>
+      </div>
+    );
+  };
+
+  const bar = (label, value, color) => (
+    <div style={{ display: "grid", gridTemplateColumns: "76px minmax(0, 1fr) 24px", alignItems: "center", gap: 8, fontSize: 12 }}>
+      <span style={{ color: "#9fb2bf" }}>{label}</span>
+      <span style={{ height: 10, background: "#0f1c22", borderRadius: 3 }}>
+        <span style={{ display: "block", height: "100%", width: `${(value / 32) * 100}%`, background: color, borderRadius: 3 }} />
+      </span>
+      <span style={{ color, textAlign: "right" }}>{value}</span>
+    </div>
+  );
+
+  return (
+    <div style={S.stepperCard}>
+      <div style={S.stepperTitle}>Popcount race: every bit vs set bits only</div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+        <input value={text} aria-label="number to count, decimal, 0b or 0x" aria-invalid={bad} spellCheck="false"
+          onChange={(e) => {
+            const v = cxBitParse(e.target.value);
+            setText(e.target.value);
+            if (v !== null) { setN(v); setT(0); setPlaying(false); }
+          }}
+          style={{ fontFamily: "inherit", fontSize: 13, width: 130, padding: "6px 10px", borderRadius: 6,
+            background: "#0f1c22", color: "#dce6ee", border: `1px solid ${bad ? "#e8707a" : "#2c4f7a"}` }} />
+        {PRESETS.map(([v, raw, label]) => (
+          <button key={label} type="button" aria-pressed={n === v} style={cxBitChip(n === v)} onClick={() => load(v, raw)}>{label}</button>
+        ))}
+      </div>
+      {bad && <div style={{ fontSize: 12, color: "#e8707a" }}>Enter a whole number from 0 to 4294967295 (decimal, 0b… or 0x…).</div>}
+      <div style={{ fontSize: 12, color: "#9fb2bf" }}>n = {n}. Click any bit to flip it.</div>
+      <CxBitWord className="cxbit-input"
+        look={(pos) => ({
+          ch: String(bitOf(n, pos)),
+          color: bitOf(n, pos) ? "#a8d0ff" : "#6f8697",
+          bg: bitOf(n, pos) ? "#13243a" : "#0f1c22",
+          border: bitOf(n, pos) ? "#2c4f7a" : "#1f3540",
+        })}
+        onToggle={(pos) => { const v = (n ^ (1 << pos)) >>> 0; load(v, String(v)); }} />
+
+      <div style={S.stepperNav}>
+        <div style={S.stepperProgress}>
+          <div style={{ ...S.stepperProgressFill, width: `${last ? (Math.min(t, last) / last) * 100 : 0}%` }} />
+        </div>
+        <span style={S.stepperBadge}>step {Math.min(t, last)} / {last}</span>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <button type="button" style={cxBitBtn(S, t === 0)} disabled={t === 0} onClick={() => { setPlaying(false); setT(0); }}>Reset</button>
+        <button type="button" style={cxBitBtn(S, t === 0)} disabled={t === 0} onClick={() => { setPlaying(false); setT(t - 1); }}>← Back</button>
+        <button type="button" style={cxBitBtn(S, t >= last)} disabled={t >= last} onClick={() => { setPlaying(false); setT(t + 1); }}>Step →</button>
+        {!still && (
+          <button type="button" style={cxBitBtn(S, t >= last)} disabled={t >= last} onClick={() => setPlaying(!playing)}>
+            {playing ? "Pause" : "Play"}
+          </button>
+        )}
+        <button type="button" style={cxBitBtn(S, t >= last)} disabled={t >= last} onClick={() => { setPlaying(false); setT(last); }}>Run to end</button>
+      </div>
+
+      <div className="cxbit-loops">
+        {panel("Shift-right loop", shift, "#d08a43", "#4a2f16", false)}
+        {panel("Kernighan n &= n − 1", kern, "#7fd6b0", "#1d4a3d", true)}
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{ fontSize: 12, color: "#dce6ee" }}>Total iterations for this n (out of 32):</div>
+        {bar("shift", shift.length, "#d08a43")}
+        {bar("Kernighan", kern.length, "#7fd6b0")}
+      </div>
+      <p style={{ ...S.stepperDesc, minHeight: 0 }}>
+        The shift loop pays for the <em>position</em> of the highest 1; Kernighan pays for the <em>number</em> of 1s.
+        Try 2³¹ (32 vs 1), then 2³¹ − 1 (31 vs 31): when every bit is set there are no zeros to skip.
+      </p>
+    </div>
+  );
+}
+
+function CxBitComplexity({ S }) {
+  return (
+    <div style={S.section} className="cxbit-wrap">
+      <style>{CX_BIT_CSS}</style>
+      <TcSectionHead S={S}>Time &amp; space complexity</TcSectionHead>
+      <div style={{ ...S.card, fontFamily: CX_BIT_MONO }}>
+        <div style={{ padding: "16px 16px 6px", fontSize: 12.5, lineHeight: 1.7, color: "#dce6ee" }}>
+          Costs below assume fixed-width (word-sized) values. Where best, average and worst case match, one value is shown.
+          Here n is the number's value, so it has about log₂n bits.
+        </div>
+        <div style={{ padding: "0 16px 14px" }}>
+          <table className="cxbit-table">
+            <thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead>
+            <tbody>
+              {CX_BIT_ROWS.map(([name, time, space, why]) => (
+                <tr key={name}>
+                  <td style={{ color: "#a8d0ff", width: "28%" }}>{name}</td>
+                  <td data-label="Time" style={{ color: "#7fd6b0", width: "17%" }}>{time}</td>
+                  <td data-label="Space" style={{ color: "#b49cf0", width: "11%" }}>{space}</td>
+                  <td style={{ color: "#9fb2bf" }}>{why}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div style={{ fontSize: 12, color: "#9fb2bf", lineHeight: 1.7, marginTop: 10 }}>
+            With arbitrarily large Python ints, each O(1) operator above becomes O(k) time and builds a new O(k) result,
+            and Kernighan becomes O(s · k): s iterations that each walk k digits.
+          </div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, padding: "0 12px 12px" }}>
+          <CxBitParallel S={S} />
+          <CxBitRace S={S} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+    // ── Time & space complexity: sentinel nodes ──
+    const CX_LL_VALS = [1, 3, 1, 4, 1, 1, 5, 2, 1, 6, 3, 1]; // val to remove is 1
+
+    const CX_LL_ROWS = [
+      { op: "remove_elements", sub: "LC 203 · with or without sentinel", time: "O(n)", cases: "best = average = worst", space: "O(1)",
+        why: "Every node's value is checked exactly once, and an unlink is one pointer write. Nothing can be skipped: any node might match." },
+      { op: "remove nth from end", sub: "LC 19 · L = list length", time: "O(L)", cases: "best = average = worst", space: "O(1)",
+        why: "One pass: fast runs to the end once while slow trails it. Two pointers, however long the list is." },
+      { op: "merge two sorted lists", sub: "LC 21 · lengths n, m", time: "O(n + m)", cases: "worst and typical · best O(min(n, m))", space: "O(1)",
+        why: "Each loop turn places one node for good. Once a list runs out, the rest of the other is attached in one write. Nodes are relinked, not copied: the only new node is the dummy." },
+      { op: "insert_after · remove", sub: "doubly linked, head + tail sentinels", time: "O(1)", cases: "best = average = worst", space: "O(1)",
+        why: "You already hold the node, and it knows both neighbours, so a fixed number of pointers change. (Finding a node by value is still O(n).)" },
+      { op: "push_front · push_back · pop_back", sub: "doubly linked, head + tail sentinels", time: "O(1)", cases: "best = average = worst", space: "O(1)",
+        why: "head.next and tail.prev hand you the right spot directly. No walking." },
+      { op: "LRU cache get / put", sub: "LC 146 · hash map + doubly linked list", time: "O(1)", cases: "average · hash collisions can make the lookup O(n)", space: "O(capacity) total",
+        why: "The map jumps to the node; the list unlinks it and re-inserts it at the recent end. Each of those is constant work." },
+    ];
+
+    // Runs the page's two remove_elements templates on a real linked list and records every value check.
+    function cxLlRemoveRun(vals, val, sentinel) {
+      let head = null;
+      for (let i = vals.length - 1; i >= 0; i--) head = { i, val: vals[i], next: head };
+      const checks = [];
+      const hit = (node) => { const gone = node.val === val; checks.push({ i: node.i, gone }); return gone; };
+      if (sentinel) {
+        let prev = { i: -1, next: head };
+        while (prev.next) {
+          if (hit(prev.next)) prev.next = prev.next.next;
+          else prev = prev.next;
+        }
+      } else {
+        while (head && hit(head)) head = head.next;
+        let cur = head;
+        while (cur && cur.next) {
+          if (hit(cur.next)) cur.next = cur.next.next;
+          else cur = cur.next;
+        }
+      }
+      return checks;
+    }
+
+    // Removes the last of n nodes both ways and counts the work actually done.
+    function cxLlRemoveLast(n) {
+      const dummy = { i: -1, next: null };
+      let end = dummy;
+      for (let i = 0; i < n; i++) end = end.next = { i, next: null };
+      let prev = dummy, hops = 0;
+      while (prev.next.next) { prev = prev.next; hops++; }
+      prev.next = null;
+
+      const head = {}, tail = {};
+      let last = head;
+      for (let i = 0; i < n; i++) { const node = { i, prev: last }; last.next = node; last = node; }
+      last.next = tail; tail.prev = last;
+      let writes = 0;
+      const node = tail.prev;
+      node.prev.next = node.next; writes++;
+      node.next.prev = node.prev; writes++;
+      return { hops, singlyWrites: 1, dllHops: 0, dllWrites: writes };
+    }
+
+    function cxLlUsePlayer(max, resetKey) {
+      const [at, setAt] = useState({ key: resetKey, k: 0, on: false });
+      const s = at.key === resetKey ? at : { key: resetKey, k: 0, on: false };
+      React.useEffect(() => {
+        if (!s.on) return;
+        const t = setTimeout(() => setAt({ key: resetKey, k: s.k + 1, on: s.k + 1 < max }), 420);
+        return () => clearTimeout(t);
+      }, [s.on, s.k, resetKey, max]);
+      return {
+        k: s.k, on: s.on,
+        step: () => setAt({ key: resetKey, k: Math.min(max, s.k + 1), on: false }),
+        reset: () => setAt({ key: resetKey, k: 0, on: false }),
+        run: () => {
+          if (s.on) return setAt({ ...s, on: false });
+          const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (still) return setAt({ key: resetKey, k: max, on: false });
+          setAt({ key: resetKey, k: s.k >= max ? 0 : s.k, on: true });
+        },
+      };
+    }
+
+    function CxLlButtons({ S, p, max, name }) {
+      const btn = (label, onClick, off) => (
+        <button type="button" style={{ ...S.stepperBtn, ...(off ? S.stepperBtnDisabled : {}) }} onClick={onClick} disabled={off} aria-label={`${label} (${name})`}>{label}</button>
+      );
+      return (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {btn(p.on ? "pause" : "run", p.run)}
+          {btn("step", p.step, p.k >= max)}
+          {btn("reset", p.reset, p.k === 0)}
+        </div>
+      );
+    }
+
+    // A chain that wraps instead of scrolling. Each unit is [arrow][box + caption], so no text ever meets an arrow.
+    function CxLlNodes({ items, arrow = "→" }) {
+      const look = {
+        idle: { border: "2px solid #2c4f7a", background: "#13243a", color: "#cfe2ff" },
+        done: { border: "2px solid #5f98ee", background: "#13243a", color: "#a8d0ff" },
+        now: { border: "2px solid #a8d0ff", background: "#1d3557", color: "#f2f6fa", boxShadow: "0 0 0 3px rgba(95,152,238,0.3)" },
+        gone: { border: "2px solid #e8707a", background: "#2a1215", color: "#f6c2c6", textDecoration: "line-through" },
+        sent: { border: "2px dashed #7fd6b0", background: "#11261f", color: "#bff0da" },
+        none: { border: "2px solid transparent", color: "#6f8697", fontSize: 11 },
+      };
+      return (
+        <div style={{ display: "flex", flexWrap: "wrap", rowGap: 8 }}>
+          {items.map((it, i) => (
+            <div key={i} style={{ display: "flex", alignItems: "flex-start" }}>
+              {i > 0 && <span aria-hidden="true" style={{ width: 20, lineHeight: "34px", textAlign: "center", color: "#9fb2bf", fontSize: 13 }}>{it.noArrow ? "" : arrow}</span>}
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 36 }}>
+                <span style={{ boxSizing: "border-box", width: 36, height: 34, lineHeight: "30px", textAlign: "center", borderRadius: 7, fontWeight: 700, fontSize: 14, ...look[it.k || "idle"] }}>{it.v}</span>
+                <span style={{ height: 18, lineHeight: "18px", fontSize: 10.5, whiteSpace: "nowrap", color: it.cc || "#9fb2bf", fontWeight: 700 }}>{it.cap}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    function CxLlCounter({ label, value, color = "#a8d0ff" }) {
+      return (
+        <div style={{ background: "#0f1c22", border: "1px solid #1f3540", borderRadius: 8, padding: "6px 12px", minWidth: 104 }}>
+          <div style={{ fontSize: 10.5, color: "#9fb2bf" }}>{label}</div>
+          <div style={{ fontSize: 18, fontWeight: 800, color }}>{value}</div>
+        </div>
+      );
+    }
+
+    function CxLlChart({ n }) {
+      const W = 340, H = 200, L = 44, R = 14, TOP = 12, B = 44;
+      const x = (v) => L + (v - 3) / 9 * (W - L - R);
+      const y = (v) => H - B - v / 12 * (H - B - TOP);
+      const ns = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+      const data = ns.map(v => cxLlRemoveLast(v));
+      const series = [
+        { name: "singly: hops", color: "#d08a43", get: d => d.hops },
+        { name: "doubly: pointer writes", color: "#5f98ee", get: d => d.dllWrites },
+      ];
+      return (
+        <div style={{ maxWidth: 440 }}>
+          <div style={{ fontSize: 12, color: "#dce6ee", fontWeight: 700, marginBottom: 6 }}>Remove the last node: steps vs n</div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", fontSize: 11.5, color: "#9fb2bf", marginBottom: 4 }}>
+            {series.map(s => (
+              <span key={s.name}><span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 3, background: s.color, marginRight: 6 }} />{s.name} <strong style={{ color: "#dce6ee" }}>{s.get(data[n - 3])}</strong></span>
+            ))}
+          </div>
+          <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", height: "auto" }} role="img"
+            aria-label={`At n = ${n}: singly linked ${data[n - 3].hops} hops, growing with n. Doubly linked ${data[n - 3].dllWrites} pointer writes, the same for every n.`} fontFamily="inherit">
+            {[0, 4, 8, 12].map(v => (
+              <g key={v}>
+                <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#1f3540" />
+                <text x={L - 8} y={y(v) + 4} fontSize="11" fill="#9fb2bf" textAnchor="end">{v}</text>
+              </g>
+            ))}
+            <line x1={x(n)} x2={x(n)} y1={TOP} y2={H - B} stroke="#a8d0ff" strokeDasharray="3 4" opacity="0.6" />
+            {series.map(s => (
+              <g key={s.name}>
+                <polyline fill="none" stroke={s.color} strokeWidth="2" points={ns.map((v, i) => `${x(v)},${y(s.get(data[i]))}`).join(" ")} />
+                {ns.map((v, i) => <circle key={v} cx={x(v)} cy={y(s.get(data[i]))} r={v === n ? 5 : 2.5} fill={s.color} />)}
+              </g>
+            ))}
+            {[3, 6, 9, 12].map(v => <text key={v} x={x(v)} y={H - B + 17} fontSize="11" fill="#9fb2bf" textAnchor="middle">{v}</text>)}
+            <text x={(L + W - R) / 2} y={H - 6} fontSize="11" fill="#6f8697" textAnchor="middle">n (nodes in the list)</text>
+            <text transform={`translate(12 ${(TOP + H - B) / 2}) rotate(-90)`} fontSize="11" fill="#6f8697" textAnchor="middle">steps</text>
+          </svg>
+        </div>
+      );
+    }
+
+    function CxLlComplexity({ S }) {
+      const [n, setN] = useState(6);
+      const [sentinel, setSentinel] = useState(true);
+      const vals = CX_LL_VALS.slice(0, n);
+      const checks = cxLlRemoveRun(vals, 1, sentinel);
+      const visit = cxLlUsePlayer(checks.length, `${n}-${sentinel}`);
+      const last = cxLlRemoveLast(n);
+      const lastMax = last.hops + 1; // the walk, then the unlink
+      const walk = cxLlUsePlayer(lastMax, n);
+
+      const seen = checks.slice(0, visit.k);
+      const visitItems = [
+        ...(sentinel ? [{ v: "D", k: "sent", cap: "dummy", cc: "#7fd6b0" }] : []),
+        ...vals.map((v, i) => {
+          const at = seen.findIndex(c => c.i === i);
+          const now = at >= 0 && at === visit.k - 1;
+          return { v, k: at < 0 ? "idle" : seen[at].gone ? "gone" : now ? "now" : "done", cap: at < 0 ? "" : `#${at + 1}`, cc: now ? "#a8d0ff" : "#9fb2bf" };
+        }),
+        { v: "None", k: "none" },
+      ];
+
+      const hop = Math.min(walk.k, last.hops);
+      const cut = walk.k >= lastMax;
+      const singly = [
+        { v: "D", k: hop === 0 ? "now" : "sent", cap: hop === 0 ? "prev" : "dummy", cc: hop === 0 ? "#a8d0ff" : "#7fd6b0" },
+        ...Array.from({ length: n }, (_, i) => ({
+          v: i + 1,
+          k: cut && i === n - 1 ? "gone" : i + 1 === hop ? "now" : i + 1 < hop ? "done" : "idle",
+          cap: i + 1 === hop ? "prev" : i < hop ? `hop ${i + 1}` : i === n - 1 ? "last" : "",
+          cc: i + 1 === hop ? "#a8d0ff" : "#9fb2bf",
+          noArrow: cut && i === n - 1,
+        })),
+      ];
+      const popped = walk.k >= 1;
+      const doubly = [
+        { v: "H", k: "sent", cap: "head", cc: "#7fd6b0" },
+        ...Array.from({ length: n }, (_, i) => ({
+          v: i + 1,
+          k: popped && i === n - 1 ? "gone" : popped && i === n - 2 ? "now" : "idle",
+          cap: i === n - 1 ? "node" : popped && i === n - 2 ? "prev" : "",
+        })),
+        { v: "T", k: "sent", cap: "tail", cc: "#7fd6b0" },
+      ];
+
+      const panel = { background: "#0a1519", border: "1px solid #1f3540", borderRadius: 10, padding: "14px 16px", minWidth: 0 };
+      const title = { fontSize: 12.5, fontWeight: 800, color: "#f2f6fa", marginBottom: 4 };
+      const note = { fontSize: 12.5, lineHeight: 1.7, color: "#9fb2bf", margin: "0 0 12px" };
+      const counters = { display: "flex", flexWrap: "wrap", gap: 8, margin: "8px 0 12px" };
+      const code = { fontFamily: "inherit", color: "#a8d0ff" };
+
+      return (
+        <div style={S.section}>
+          <style>{`
+            .cxLl-row { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,.8fr) minmax(0,2.6fr); gap: 6px 16px; padding: 12px 16px; border-top: 1px solid #1f3540; }
+            .cxLl-row:first-child { border-top: 0; }
+            .cxLl-key { display: none; }
+            @media (max-width: 720px) {
+              .cxLl-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+              .cxLl-head { display: none; }
+              .cxLl-head + .cxLl-row { border-top: 0; }
+              .cxLl-op, .cxLl-why { grid-column: 1 / -1; }
+              .cxLl-key { display: block; font-size: 10.5px; color: #6f8697; }
+            }
+          `}</style>
+          <TcSectionHead S={S}>Time &amp; space complexity</TcSectionHead>
+          <div style={S.card}>
+            <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 14 }}>
+              <div role="table" aria-label="Time and extra space per operation" style={{ ...panel, padding: 0 }}>
+                <div role="row" className="cxLl-row cxLl-head" style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", color: "#5f98ee" }}>
+                  {["OPERATION", "TIME", "EXTRA SPACE", "WHY"].map(h => <div role="columnheader" key={h}>{h}</div>)}
+                </div>
+                {CX_LL_ROWS.map(r => (
+                  <div role="row" className="cxLl-row" key={r.op}>
+                    <div role="cell" className="cxLl-op">
+                      <div style={{ fontSize: 12.5, fontWeight: 700, color: "#dce6ee" }}>{r.op}</div>
+                      <div style={{ fontSize: 11, color: "#9fb2bf", marginTop: 2 }}>{r.sub}</div>
+                    </div>
+                    <div role="cell">
+                      <span className="cxLl-key">time</span>
+                      <div style={{ fontSize: 14, fontWeight: 800, color: "#a8d0ff" }}>{r.time}</div>
+                      <div style={{ fontSize: 11, color: "#9fb2bf", marginTop: 2 }}>{r.cases}</div>
+                    </div>
+                    <div role="cell">
+                      <span className="cxLl-key">extra space</span>
+                      <div style={{ fontSize: 13, fontWeight: 800, color: "#b49cf0" }}>{r.space}</div>
+                    </div>
+                    <div role="cell" className="cxLl-why" style={{ fontSize: 12.5, lineHeight: 1.65, color: "#dce6ee" }}>{r.why}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ border: "1px dashed #7fd6b0", background: "#11261f", borderRadius: 10, padding: "12px 16px", fontSize: 13, lineHeight: 1.7, color: "#dce6ee" }}>
+                <strong style={{ color: "#7fd6b0" }}>A sentinel changes the code, not the Big-O.</strong> It removes <code style={code}>if</code> branches. It costs one or two extra nodes, O(1) space, and O(1) extra time: a fixed amount added once, never multiplied by n.
+              </div>
+
+              <label style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, fontSize: 13, color: "#dce6ee" }}>
+                <span>List length <strong style={{ color: "#a8d0ff" }}>n = {n}</strong></span>
+                <input type="range" min="3" max="12" value={n} onChange={e => setN(Number(e.target.value))} style={{ flex: "1 1 160px", maxWidth: 320, accentColor: "#5f98ee" }} />
+                <span style={{ fontSize: 11.5, color: "#6f8697" }}>drives both demos below</span>
+              </label>
+
+              <div style={panel}>
+                <div style={title}>Why remove_elements is O(n): one check per node</div>
+                <p style={note}>Remove every 1. Run it and count: each node's value is checked once, whether it stays or goes.</p>
+                <div role="group" aria-label="Which template to run" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+                  {[[true, "with sentinel"], [false, "without sentinel"]].map(([v, label]) => (
+                    <button type="button" key={label} aria-pressed={sentinel === v} onClick={() => setSentinel(v)} style={{
+                      font: "inherit", fontSize: 12, cursor: "pointer", padding: "5px 12px", borderRadius: 6,
+                      border: `1px solid ${sentinel === v ? "#5f98ee" : "#1f3540"}`, background: sentinel === v ? "#13243a" : "transparent", color: sentinel === v ? "#a8d0ff" : "#9fb2bf",
+                    }}>{label}</button>
+                  ))}
+                </div>
+                <CxLlNodes items={visitItems} />
+                <div style={counters} aria-live="polite">
+                  <CxLlCounter label="value checks" value={`${visit.k} / ${checks.length}`} />
+                  <CxLlCounter label="nodes in memory" value={sentinel ? `${n} + 1` : n} color={sentinel ? "#7fd6b0" : "#a8d0ff"} />
+                </div>
+                <CxLlButtons S={S} p={visit} max={checks.length} name="remove_elements" />
+                <p style={{ ...note, margin: "12px 0 0" }}>Switch templates: the checks stay at n = {n}. The dummy adds exactly one node (one extra place for <code style={code}>prev</code> to stand), not a second pass.</p>
+              </div>
+
+              <div style={panel}>
+                <div style={title}>Why removing the last node is O(n) singly, O(1) doubly</div>
+                <p style={note}>Unlinking a node means changing the <code style={code}>next</code> of the node before it. A singly list can only walk forward to find that node. A doubly list already has it in <code style={code}>node.prev</code>.</p>
+                <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", color: "#d08a43", marginBottom: 6 }}>SINGLY LINKED · START AT THE DUMMY, WALK</div>
+                <CxLlNodes items={singly} />
+                <div style={counters}>
+                  <CxLlCounter label="hops" value={`${hop} / ${last.hops}`} color="#d08a43" />
+                  <CxLlCounter label="pointer writes" value={cut ? last.singlyWrites : 0} color="#d08a43" />
+                </div>
+                <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", color: "#5f98ee", margin: "6px 0" }}>DOUBLY LINKED · HEAD + TAIL SENTINELS</div>
+                <CxLlNodes items={doubly} arrow="⇄" />
+                <div style={counters}>
+                  <CxLlCounter label="hops" value={last.dllHops} color="#5f98ee" />
+                  <CxLlCounter label="pointer writes" value={`${popped ? last.dllWrites : 0} / ${last.dllWrites}`} color="#5f98ee" />
+                </div>
+                <CxLlButtons S={S} p={walk} max={lastMax} name="remove the last node" />
+                <p style={{ ...note, margin: "12px 0 14px" }} aria-live="polite">
+                  {walk.k === 0 ? <>Press run or step. <code style={code}>node = tail.prev</code> gets the doubly list to its last node at once.</>
+                    : cut ? <>Done. Singly: {last.hops} hops, then 1 write. Doubly: {last.dllWrites} writes on the first step, for any n.</>
+                    : <>The doubly list is already finished. The singly list is still walking: hop {hop} of {last.hops}.</>}
+                </p>
+                <CxLlChart n={n} />
+                <p style={{ ...note, margin: "14px 0 0", color: "#dce6ee" }}>
+                  A <code style={code}>tail</code> pointer doesn't rescue the singly list: it finds the last node, not the one before it. That is why an LRU cache uses a <strong>doubly</strong> linked list. The hash map hands you a node anywhere in the list, and <code style={code}>node.prev</code> lets you unlink it in O(1).
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       );
