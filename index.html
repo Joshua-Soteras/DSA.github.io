@@ -231,6 +231,10 @@
     const TOPICS = [
       { id: "roadmap", label: "Roadmap", tag: "18 topics", component: (p) => <Roadmap {...p} /> },
       { id: "constellation", label: "Constellation", tag: "sky map", component: (p) => <Constellation {...p} /> },
+      { id: "array-techniques", label: "Array Techniques", tag: "Prefix sums", area: "arrays", component: () => <ArrayTechniques />,
+        sections: [["Running totals", "The running-total idea"], ["Range sum O(1)", "Range sum in O(1)"], ["Suffix sums", "Suffix (postfix) sums"],
+          ["Product except self", "Prefix × suffix: product except self"], ["Prefix + hash map", "Prefix sum + hash map"], ["Difference array", "Difference array"],
+          ["Kadane's", "Kadane's algorithm"], ["2-D prefix sums", "2-D prefix sums"], ["Time & space", "Time & space complexity"], ["Which tool when", "Which tool when"]] },
       { id: "decimal-to-binary", label: "Decimal → Binary", tag: "Conversion", area: "bit", component: () => <DecimalToBinary />,
         sections: [["What is binary?", "What is binary?"], ["Divide by 2", "Decimal → binary: divide by 2"], ["Time & space", "Time & space complexity"]] },
       { id: "twos-complement", label: "Two's Complement", tag: "Binary", area: "bit", component: () => <TwosComplement />,
@@ -1244,7 +1248,7 @@
           // (then with the narrow page's smaller names), within about a second and a half; failing
           // that, the arrangement with the fewest names in the way
           const until = performance.now() + 1500;
-          search: for (const small of [false, true]) for (const seed of [31337, 2026, 7, 99, 1, 4242, 1234]) {
+          search: for (const small of [false, true]) for (const seed of [5, 31337, 1, 2026, 7, 99, 4242, 1234]) {
             const s = cnSettle(w, seed, small);
             if (!best || s.clear || s.bad < best.bad) best = s;
             if (s.clear || performance.now() > until) break search;
@@ -3965,6 +3969,735 @@ class Node:  # doubly linked
     }
 
     // ─────────────────────────────────────────────────────────────────────────────
+    // VISUALIZER 6 — Arrays: prefix & suffix sums, and the techniques built on them
+    // Every template here was run in Python against brute force on thousands of random arrays.
+    // Every number a stepper shows comes from running the same algorithm in JS.
+    // ─────────────────────────────────────────────────────────────────────────────
+
+    const AR_TEMPLATES = {
+      prefix: `def build_prefix(nums):
+    prefix = [0] * (len(nums) + 1)  # prefix[i] = sum of nums[:i]
+    for i, x in enumerate(nums):
+        prefix[i + 1] = prefix[i] + x
+    return prefix
+
+def range_sum(prefix, l, r):  # sum of nums[l..r], both ends included
+    return prefix[r + 1] - prefix[l]`,
+      suffix: `def build_suffix(nums):
+    n = len(nums)
+    suffix = [0] * (n + 1)  # suffix[i] = sum of nums[i:]
+    for i in range(n - 1, -1, -1):
+        suffix[i] = nums[i] + suffix[i + 1]
+    return suffix`,
+      pivot: `def pivot_index(nums):
+    prefix = build_prefix(nums)
+    suffix = build_suffix(nums)
+    for i in range(len(nums)):
+        if prefix[i] == suffix[i + 1]:  # left of i == right of i
+            return i
+    return -1`,
+      pivotO1: `def pivot_index(nums):
+    total = sum(nums)
+    left = 0
+    for i, x in enumerate(nums):
+        right = total - left - x  # the suffix, without storing it
+        if left == right:
+            return i
+        left += x
+    return -1`,
+      productArrays: `def product_except_self(nums):
+    n = len(nums)
+    left = [1] * n   # left[i]  = product of nums[:i]
+    right = [1] * n  # right[i] = product of nums[i+1:]
+    for i in range(1, n):
+        left[i] = left[i - 1] * nums[i - 1]
+    for i in range(n - 2, -1, -1):
+        right[i] = right[i + 1] * nums[i + 1]
+    return [left[i] * right[i] for i in range(n)]`,
+      product: `def product_except_self(nums):
+    n = len(nums)
+    answer = [1] * n
+    pre = 1
+    for i in range(n):  # pass 1: answer[i] = product left of i
+        answer[i] = pre
+        pre *= nums[i]
+    suf = 1
+    for i in range(n - 1, -1, -1):  # pass 2: times product right of i
+        answer[i] *= suf
+        suf *= nums[i]
+    return answer`,
+      subarraySum: `def subarray_sum(nums, k):
+    seen = {0: 1}  # prefix sum -> how many times seen; 0 = empty prefix
+    total = count = 0
+    for x in nums:
+        total += x
+        count += seen.get(total - k, 0)  # earlier prefix that leaves exactly k
+        seen[total] = seen.get(total, 0) + 1
+    return count`,
+      rangeAdd: `def range_add(n, updates):  # updates: (l, r, v) adds v to a[l..r]
+    diff = [0] * (n + 1)
+    for l, r, v in updates:
+        diff[l] += v       # start adding v at l
+        diff[r + 1] -= v   # stop after r
+    a, running = [0] * n, 0
+    for i in range(n):     # a prefix sum turns diff back into values
+        running += diff[i]
+        a[i] = running
+    return a`,
+      kadane: `def max_subarray(nums):
+    best = cur = nums[0]
+    for x in nums[1:]:
+        cur = max(x, cur + x)  # extend the run, or start fresh at x
+        best = max(best, cur)
+    return best`,
+      matrix: `class NumMatrix:
+    def __init__(self, matrix):
+        m, n = len(matrix), len(matrix[0])
+        self.P = [[0] * (n + 1) for _ in range(m + 1)]
+        for r in range(m):
+            for c in range(n):
+                self.P[r + 1][c + 1] = (matrix[r][c] + self.P[r][c + 1]
+                                        + self.P[r + 1][c] - self.P[r][c])
+
+    def sum_region(self, r1, c1, r2, c2):
+        P = self.P
+        return P[r2 + 1][c2 + 1] - P[r1][c2 + 1] - P[r2 + 1][c1] + P[r1][c1]`,
+    };
+
+    const AR_CSS = `
+      .ar-grid { overflow-x: auto; padding: 2px 0 4px; }
+      .ar-row { display: flex; align-items: flex-start; gap: 10px; min-width: max-content; }
+      .ar-row + .ar-row { margin-top: 4px; }
+      .ar-name { width: 74px; flex-shrink: 0; text-align: right; padding-top: 28px; font-size: 11px; font-weight: 700; letter-spacing: .05em; color: #9fb2bf; white-space: nowrap; }
+      .ar-cells { display: flex; gap: 6px; }
+      .ar-col { width: 44px; display: flex; flex-direction: column; align-items: center; }
+      .ar-idx { height: 18px; font-size: 10.5px; color: #7d93a3; line-height: 18px; }
+      .ar-cell { width: 44px; height: 38px; box-sizing: border-box; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 14.5px; transition: border-color .2s, box-shadow .2s, background .2s, color .2s; }
+      .ar-cap { height: 18px; line-height: 18px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+      .ar-span .ar-name { padding-top: 0; line-height: 14px; }
+      .ar-bar { width: 50px; height: 14px; display: flex; align-items: center; }
+      .ar-bar > i { display: block; height: 6px; width: 100%; }
+      .ar-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .ar-chip { display: inline-flex; align-items: baseline; gap: 8px; padding: 5px 11px; border-radius: 8px; border: 1px solid #1f3540; background: #0f1c22; font-size: 12px; color: #9fb2bf; }
+      .ar-chip b { font-size: 14px; }
+      .ar-range { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; font-size: 13px; color: #dce6ee; }
+      .ar-range input { flex: 1 1 140px; max-width: 260px; accent-color: #5f98ee; }
+      .ar-eq { padding: 12px 16px; border-radius: 8px; border: 1px solid #1f3540; background: #0f1c22; font-size: 15px; font-weight: 700; color: #dce6ee; line-height: 1.8; }
+      .ar-mx { display: grid; gap: 4px; }
+      .ar-mx > button, .ar-mx > div { width: 40px; height: 34px; box-sizing: border-box; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+        font: inherit; font-size: 13.5px; font-weight: 700; }
+      .ar-mx > button { cursor: pointer; }
+      .ar-mx .ar-mxh { border: 0; background: transparent; color: #7d93a3; font-size: 10.5px; font-weight: 400; }
+      .ar-pick { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+      .ar-pick button { font: inherit; font-size: 12px; cursor: pointer; padding: 5px 12px; border-radius: 6px; }
+      @media (max-width: 560px) {
+        .ar-name { width: 56px; font-size: 10px; }
+        .ar-col { width: 40px; } .ar-cell { width: 40px; font-size: 13.5px; } .ar-bar { width: 46px; }
+        .ar-mx > button, .ar-mx > div { width: 34px; height: 32px; font-size: 12.5px; }
+      }
+      @media (prefers-reduced-motion: reduce) { .ar-cell { transition: none; } }
+    `;
+
+    const AR_TONES = {
+      idle:   { b: "#2c4f7a", bg: "#13243a", c: "#cfe2ff" },
+      now:    { b: "#5f98ee", bg: "#13243a", c: "#f2f6fa", glow: "rgba(95,152,238,0.32)" },
+      hit:    { b: "#7fd6b0", bg: "#11261f", c: "#bff0da" },
+      copper: { b: "#d08a43", bg: "#2a1b0e", c: "#f3c99b" },
+      rose:   { b: "#e8707a", bg: "#2a1215", c: "#f6c2c6" },
+      violet: { b: "#b49cf0", bg: "#1d1730", c: "#ddd0ff" },
+      dim:    { b: "#1f3540", bg: "#0f1c22", c: "#9fb2bf" },
+      empty:  { b: "#1f3540", bg: "transparent", c: "#6f8697", dashed: true },
+    };
+
+    /** One array as a row of boxes: index above, value in the box, a short caption below. Captions stay 6 characters or fewer. */
+    function ArRow({ name, vals, tone = () => "idle", cap = () => "", capColor = () => "#9fb2bf", idx = true }) {
+      return (
+        <div className="ar-row">
+          <div className="ar-name">{name}</div>
+          <div className="ar-cells">
+            {vals.map((v, i) => {
+              const t = AR_TONES[tone(i)] || AR_TONES.idle;
+              return (
+                <div key={i} className="ar-col">
+                  <div className="ar-idx">{idx ? i : ""}</div>
+                  <div className="ar-cell" style={{ border: `2px ${t.dashed ? "dashed" : "solid"} ${t.b}`, background: t.bg, color: t.c, boxShadow: t.glow ? `0 0 0 3px ${t.glow}` : "none" }}>{v}</div>
+                  <div className="ar-cap" style={{ color: capColor(i) }}>{cap(i)}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    /** A bar under columns from..to (inclusive), on the same grid as ArRow. No text sits on the bar. */
+    function ArSpan({ name, n, from, to, color }) {
+      return (
+        <div className="ar-row ar-span">
+          <div className="ar-name" style={{ color }}>{name}</div>
+          <div style={{ display: "flex" }}>
+            {Array.from({ length: n }, (_, i) => {
+              const on = from !== null && i >= from && i <= to;
+              return (
+                <div key={i} className="ar-bar">
+                  <i style={{ background: on ? color : "transparent", borderRadius: `${i === from ? 3 : 0}px ${i === to ? 3 : 0}px ${i === to ? 3 : 0}px ${i === from ? 3 : 0}px`, marginRight: i === to ? 6 : 0 }} />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    function ArChip({ label, value, color = "#a8d0ff", style }) {
+      return <span className="ar-chip" style={style}>{label} <b style={{ color }}>{value}</b></span>;
+    }
+
+    /** Step-through shell shared by every stepper: the visual, the code with the running lines lit, the words, prev/next. */
+    function ArStepper({ S, title, steps, code, render }) {
+      const [cur, setCur] = useState(0);
+      const k = Math.min(cur, steps.length - 1);
+      const step = steps[k];
+      const lines = code.split("\n");
+      return (
+        <div style={S.stepperCard}>
+          <div style={S.stepperTitle}>{title}</div>
+          {render(step)}
+          <pre style={{ margin: 0, padding: "10px 0", fontSize: 12, lineHeight: 1.8, background: "#0a1519", borderRadius: 8, border: "1px solid #1f3540", overflowX: "auto", fontFamily: "inherit" }}>
+            {lines.map((l, i) => (
+              <span key={i} style={{ display: "block", padding: "0 14px", ...(step.line.includes(i) ? { background: "#11261f", color: "#7fd6b0" } : { color: "#9fb2bf" }) }}>{l || " "}</span>
+            ))}
+          </pre>
+          <p style={S.stepperDesc} aria-live="polite">{step.text}</p>
+          <div style={S.stepperNav}>
+            <button style={{ ...S.stepperBtn, ...(k === 0 ? S.stepperBtnDisabled : {}) }} onClick={() => setCur(Math.max(0, k - 1))} disabled={k === 0}>← prev</button>
+            <div style={S.stepperProgress}><div style={{ ...S.stepperProgressFill, width: `${(k + 1) / steps.length * 100}%` }} /></div>
+            <span style={S.stepperBadge}>{k + 1} / {steps.length}</span>
+            <button style={{ ...S.stepperBtn, ...(k === steps.length - 1 ? S.stepperBtnDisabled : {}) }} onClick={() => setCur(Math.min(steps.length - 1, k + 1))} disabled={k === steps.length - 1}>next →</button>
+          </div>
+        </div>
+      );
+    }
+
+    const AR_NUMS = [3, 1, 4, 1, 5, 9, 2, 6];
+    const arBlank = (n) => Array(n).fill("·");
+    function arPrefix(nums) { const p = [0]; nums.forEach((x, i) => { p[i + 1] = p[i] + x; }); return p; }
+    function arSuffix(nums) { const s = Array(nums.length + 1).fill(0); for (let i = nums.length - 1; i >= 0; i--) s[i] = nums[i] + s[i + 1]; return s; }
+
+    // ── build_prefix, one loop turn per step ──
+    function arPrefixSteps(nums) {
+      const P = [0, ...arBlank(nums.length)];
+      const steps = [{ i: -1, P: P.slice(), line: [1], text: `Make prefix one longer than nums and put 0 in prefix[0]: the sum of no numbers. That leading 0 is what lets every range use the same formula, even one that starts at index 0.` }];
+      nums.forEach((x, i) => {
+        P[i + 1] = P[i] + x;
+        steps.push({ i, P: P.slice(), line: [2, 3], text: `prefix[${i + 1}] = prefix[${i}] + nums[${i}] = ${P[i]} + ${x} = ${P[i + 1]}. That's the sum of the first ${i + 1} number${i ? "s" : ""}, built from the total just before it.` });
+      });
+      steps.push({ i: nums.length, P: P.slice(), line: [4], text: `Done in one pass: ${nums.length} additions. prefix[i] is the sum of everything before index i, so prefix[${nums.length}] = ${P[nums.length]} is the whole array.` });
+      return steps;
+    }
+
+    function ArPrefixBuild({ S }) {
+      const steps = arPrefixSteps(AR_NUMS);
+      return (
+        <ArStepper S={S} title={`Build prefix sums of [${AR_NUMS.join(", ")}]`} steps={steps} code={AR_TEMPLATES.prefix} render={st => (
+          <div className="ar-grid">
+            <ArRow name="nums" vals={AR_NUMS} tone={i => i === st.i ? "now" : i < st.i ? "dim" : "idle"} cap={i => i === st.i ? "x" : ""} capColor={() => "#a8d0ff"} />
+            <ArRow name="prefix" vals={st.P} tone={i => st.P[i] === "·" ? "empty" : i === st.i + 1 ? "hit" : i === st.i ? "copper" : "dim"}
+              cap={i => st.i >= 0 && st.i < AR_NUMS.length ? (i === st.i + 1 ? "new" : i === st.i ? "prev" : "") : ""} capColor={i => i === st.i + 1 ? "#7fd6b0" : "#d08a43"} />
+          </div>
+        )} />
+      );
+    }
+
+    // ── range_sum: pick l and r, read two cells ──
+    function ArRangeQuery({ S }) {
+      const nums = AR_NUMS, n = nums.length, P = arPrefix(nums);
+      const [l, setL] = useState(2);
+      const [r, setR] = useState(5);
+      const sum = P[r + 1] - P[l];
+      let brute = 0; for (let i = l; i <= r; i++) brute += nums[i];
+      return (
+        <div style={S.stepperCard}>
+          <div style={S.stepperTitle}>Try it: sum of nums[l..r]</div>
+          <div className="ar-range">
+            <label style={{ display: "contents" }}><span>l = <strong style={{ color: "#d08a43" }}>{l}</strong></span>
+              <input type="range" min="0" max={n - 1} value={l} aria-label="l, the left end" onChange={e => { const v = Number(e.target.value); setL(v); if (v > r) setR(v); }} /></label>
+            <label style={{ display: "contents" }}><span>r = <strong style={{ color: "#7fd6b0" }}>{r}</strong></span>
+              <input type="range" min="0" max={n - 1} value={r} aria-label="r, the right end" onChange={e => { const v = Number(e.target.value); setR(v); if (v < l) setL(v); }} /></label>
+          </div>
+          <div className="ar-grid">
+            <ArRow name="nums" vals={nums} tone={i => i >= l && i <= r ? "now" : "dim"} />
+            <ArSpan name="l..r" n={n} from={l} to={r} color="#5f98ee" />
+            <ArRow name="prefix" vals={P} tone={i => i === r + 1 ? "hit" : i === l ? "copper" : "dim"}
+              cap={i => i === r + 1 ? "r + 1" : i === l ? "l" : ""} capColor={i => i === r + 1 ? "#7fd6b0" : "#d08a43"} />
+          </div>
+          <div className="ar-eq" aria-live="polite">
+            prefix[<span style={{ color: "#7fd6b0" }}>{r + 1}</span>] − prefix[<span style={{ color: "#d08a43" }}>{l}</span>] = <span style={{ color: "#7fd6b0" }}>{P[r + 1]}</span> − <span style={{ color: "#d08a43" }}>{P[l]}</span> = <span style={{ color: "#a8d0ff" }}>{sum}</span>
+            <div style={{ fontSize: 12, fontWeight: 400, color: "#9fb2bf" }}>check by adding them one by one: {nums.slice(l, r + 1).join(" + ")} = {brute}</div>
+          </div>
+          <div className="ar-chips">
+            <ArChip label="adding one by one" value={`${r - l} addition${r - l === 1 ? "" : "s"}`} color="#d08a43" />
+            <ArChip label="with prefix sums" value="1 subtraction" color="#7fd6b0" />
+          </div>
+          <p style={{ ...S.stepperDesc, minHeight: 0 }}>prefix[r + 1] holds everything up to r. prefix[l] holds everything before l. Subtracting removes the part you don't want, whatever the range's length.</p>
+        </div>
+      );
+    }
+
+    // ── pivot index with a prefix row and a suffix row ──
+    function arPivotSteps(nums) {
+      const P = arPrefix(nums), Sx = arSuffix(nums);
+      const steps = [{ i: null, line: [1, 2], text: `Build both arrays first, one pass each. prefix[i] is everything left of i; suffix[i + 1] is everything right of i.` }];
+      for (let i = 0; i < nums.length; i++) {
+        const eq = P[i] === Sx[i + 1];
+        steps.push({ i, eq, line: eq ? [3, 4, 5] : [3, 4], text: eq
+          ? `i = ${i}: left = prefix[${i}] = ${P[i]}, right = suffix[${i + 1}] = ${Sx[i + 1]}. Equal, so ${i} is the pivot. Return it.`
+          : `i = ${i}: left = prefix[${i}] = ${P[i]}, right = suffix[${i + 1}] = ${Sx[i + 1]}. Not equal; try the next index.` });
+        if (eq) return { steps, P, Sx };
+      }
+      steps.push({ i: null, line: [6], text: `No index balanced, so return -1.` });
+      return { steps, P, Sx };
+    }
+
+    function ArPivot({ S }) {
+      const nums = [1, 7, 3, 6, 5, 6];
+      const { steps, P, Sx } = arPivotSteps(nums);
+      return (
+        <ArStepper S={S} title="Pivot index of [1, 7, 3, 6, 5, 6]" steps={steps} code={AR_TEMPLATES.pivot} render={st => (
+          <div className="ar-grid">
+            <ArRow name="nums" vals={nums} tone={i => st.i === null ? "idle" : i === st.i ? (st.eq ? "hit" : "now") : i < st.i ? "copper" : "violet"}
+              cap={i => i === st.i ? "i" : ""} capColor={() => st.eq ? "#7fd6b0" : "#a8d0ff"} />
+            <ArSpan name="left" n={nums.length} from={st.i ? 0 : null} to={st.i - 1} color="#d08a43" />
+            <ArSpan name="right" n={nums.length} from={st.i !== null && st.i < nums.length - 1 ? st.i + 1 : null} to={nums.length - 1} color="#b49cf0" />
+            <ArRow name="prefix" vals={P} tone={i => st.i === null ? "idle" : i === st.i ? "copper" : "dim"} cap={i => i === st.i ? "[i]" : ""} capColor={() => "#d08a43"} />
+            <ArRow name="suffix" vals={Sx} tone={i => st.i === null ? "idle" : i === st.i + 1 ? "violet" : "dim"} cap={i => st.i !== null && i === st.i + 1 ? "[i+1]" : ""} capColor={() => "#b49cf0"} />
+          </div>
+        )} />
+      );
+    }
+
+    // ── product of array except self, O(1) extra space ──
+    function arProductSteps(nums) {
+      const n = nums.length, ans = Array(n).fill(1);
+      let pre = 1, suf = 1;
+      const snap = (o) => ({ ans: ans.slice(), pre, suf, ...o });
+      const steps = [snap({ i: null, pass: 0, set: [], line: [2, 3], text: `answer starts as all 1s. pre = 1 is the product of nothing, which is what sits left of index 0.` })];
+      const set = [];
+      for (let i = 0; i < n; i++) {
+        ans[i] = pre;
+        const was = pre;
+        pre *= nums[i];
+        set.push(i);
+        steps.push(snap({ i, pass: 1, set: set.slice(), line: [4, 5, 6], text: `Pass 1, i = ${i}: answer[${i}] = pre = ${was}, the product of everything left of ${i}. Then pre *= ${nums[i]}, so pre = ${pre}.` }));
+      }
+      steps.push(snap({ i: null, pass: 2, set: [], line: [7], text: `Pass 1 is done: each answer[i] holds the product left of i. Now walk back from the right with suf = 1.` }));
+      const done = [];
+      for (let i = n - 1; i >= 0; i--) {
+        const was = ans[i], s = suf;
+        ans[i] *= suf;
+        suf *= nums[i];
+        done.push(i);
+        steps.push(snap({ i, pass: 2, set: done.slice(), line: [8, 9, 10], text: `Pass 2, i = ${i}: answer[${i}] = ${was} × suf ${s} = ${ans[i]} (left of ${i} times right of ${i}). Then suf *= ${nums[i]}, so suf = ${suf}.` }));
+      }
+      steps.push(snap({ i: null, pass: 3, set: [], line: [11], text: `Done: [${ans.join(", ")}]. Two passes, no division, and the only array is the answer itself.` }));
+      return steps;
+    }
+
+    function ArProduct({ S }) {
+      const nums = [1, 2, 3, 4];
+      const steps = arProductSteps(nums);
+      return (
+        <ArStepper S={S} title="Product of [1, 2, 3, 4] except self" steps={steps} code={AR_TEMPLATES.product} render={st => (
+          <>
+            <div className="ar-grid">
+              <ArRow name="nums" vals={nums} tone={i => st.i === null ? "idle" : i === st.i ? "now" : st.pass === 1 && i < st.i ? "copper" : st.pass === 2 && i > st.i ? "violet" : "dim"}
+                cap={i => i === st.i ? "i" : ""} capColor={() => "#a8d0ff"} />
+              <ArRow name="answer" vals={st.ans} tone={i => i === st.i ? "hit" : st.pass === 3 ? "hit" : (st.pass === 2 && !st.set.includes(i)) || (st.pass === 1 && st.set.includes(i)) ? "copper" : st.set.includes(i) ? "hit" : "dim"} />
+            </div>
+            <div className="ar-chips">
+              <ArChip label="pre" value={st.pre} color="#d08a43" />
+              <ArChip label="suf" value={st.suf} color="#b49cf0" />
+            </div>
+          </>
+        )} />
+      );
+    }
+
+    // ── subarray sum equals k: running total + a map of earlier totals ──
+    function arSubarraySteps(nums, k) {
+      const seen = new Map([[0, 1]]);
+      const P = arPrefix(nums);
+      let total = 0, count = 0;
+      const steps = [{ i: null, seen: [...seen], total, count, need: null, found: [], line: [1, 2],
+        text: `seen = {0: 1}: before reading anything, the running total is 0, once. That entry lets a subarray that starts at index 0 be counted.` }];
+      nums.forEach((x, i) => {
+        total += x;
+        const need = total - k, c = seen.get(need) || 0;
+        count += c;
+        const found = [];
+        for (let j = 0; j <= i; j++) if (P[j] === need) found.push(j);
+        const before = [...seen];
+        seen.set(total, (seen.get(total) || 0) + 1);
+        steps.push({ i, seen: before, after: [...seen], total, count, need, c, found, line: [4, 5, 6],
+          text: c
+            ? `x = ${x}, total = ${total}. An earlier total of ${total} − ${k} = ${need} leaves exactly ${k}. seen[${need}] = ${c}, so count += ${c} → ${count}. ${found.map(j => `nums[${j}..${i}]`).join(" and ")} sum${found.length > 1 ? "" : "s"} to ${k}. Then record ${total}.`
+            : `x = ${x}, total = ${total}. Need an earlier total of ${total} − ${k} = ${need}; seen has none, so nothing ends here. Record ${total}.` });
+      });
+      steps.push({ i: null, seen: [...seen], total, count, need: null, found: [], line: [7], text: `Done: ${count} subarrays sum to ${k}, found in one pass. Each step was one map lookup and one map write.` });
+      return steps;
+    }
+
+    function ArSubarray({ S }) {
+      const nums = [1, 2, 1, 2, 1], k = 3;
+      const steps = arSubarraySteps(nums, k);
+      return (
+        <ArStepper S={S} title={`Count subarrays of [${nums.join(", ")}] that sum to k = ${k}`} steps={steps} code={AR_TEMPLATES.subarraySum} render={st => {
+          return (
+            <>
+              <div className="ar-grid">
+                <ArRow name="nums" vals={nums} tone={i => st.i === null ? "idle" : i === st.i ? "now" : i < st.i ? "dim" : "idle"} cap={i => i === st.i ? "x" : ""} capColor={() => "#a8d0ff"} />
+                {st.found.map((j, n) => <ArSpan key={j} name={n === 0 ? "sum = k" : ""} n={nums.length} from={j} to={st.i} color="#7fd6b0" />)}
+                {!st.found.length && <ArSpan name="" n={nums.length} from={null} to={null} color="#7fd6b0" />}
+              </div>
+              <div className="ar-chips">
+                <ArChip label="total" value={st.total} />
+                {st.need !== null && <ArChip label="need total − k" value={st.need} color={st.c ? "#7fd6b0" : "#e8707a"} />}
+                <ArChip label="count" value={st.count} color="#7fd6b0" />
+              </div>
+              <div className="ar-chips" aria-label="seen: prefix sum to count">
+                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "#9fb2bf", alignSelf: "center" }}>SEEN</span>
+                {st.seen.map(([key, c]) => (
+                  <span key={key} className="ar-chip" style={key === st.need ? { borderColor: "#7fd6b0", background: "#11261f", color: "#bff0da" } : {}}>
+                    {key}: <b style={{ color: key === st.need ? "#7fd6b0" : "#dce6ee" }}>{c}</b>
+                  </span>
+                ))}
+                {st.need !== null && !st.c && <span className="ar-chip" style={{ borderStyle: "dashed", borderColor: "#e8707a", color: "#f6c2c6" }}>no {st.need}</span>}
+              </div>
+            </>
+          );
+        }} />
+      );
+    }
+
+    // ── difference array: O(1) per range update, one prefix pass at the end ──
+    const AR_UPDATES = [[1, 4, 3], [3, 7, 2], [0, 2, -1]];
+    function arDiffSteps(n, updates) {
+      const diff = Array(n + 1).fill(0), a = arBlank(n);
+      const snap = (o) => ({ diff: diff.slice(), a: a.slice(), ...o });
+      const steps = [snap({ u: null, i: null, line: [1], text: `diff has one extra slot, so diff[r + 1] always exists, even when r is the last index.` })];
+      updates.forEach(([l, r, v], u) => {
+        diff[l] += v; diff[r + 1] -= v;
+        const sv = v > 0 ? `+${v}` : `${v}`;
+        steps.push(snap({ u, i: null, l, r, line: [2, 3, 4], text: `Add ${sv} to a[${l}..${r}]: diff[${l}] += ${v} (start here) and diff[${r + 1}] -= ${v} (stop after ${r}). Two writes, however long the range is.` }));
+      });
+      let running = 0;
+      steps.push(snap({ u: null, i: null, line: [5], text: `All ${updates.length} updates are recorded. Now one prefix sum over diff gives the final values.` }));
+      for (let i = 0; i < n; i++) {
+        running += diff[i]; a[i] = running;
+        steps.push(snap({ u: null, i, line: [6, 7, 8], text: `running += diff[${i}] (${diff[i] >= 0 ? "+" : ""}${diff[i]}) → ${running}, so a[${i}] = ${running}.` }));
+      }
+      steps.push(snap({ u: null, i: null, line: [9], text: `Done: [${a.join(", ")}]. ${updates.length} updates × 2 writes, plus one pass of ${n}.` }));
+      return steps;
+    }
+
+    function ArDiff({ S }) {
+      const n = 8;
+      const steps = arDiffSteps(n, AR_UPDATES);
+      return (
+        <ArStepper S={S} title="Three range updates on an array of 8 zeros" steps={steps} code={AR_TEMPLATES.rangeAdd} render={st => (
+          <>
+            <div className="ar-chips">
+              {AR_UPDATES.map(([l, r, v], u) => (
+                <span key={u} className="ar-chip" style={u === st.u ? { borderColor: "#5f98ee", background: "#13243a", color: "#dce6ee" } : {}}>
+                  a[{l}..{r}] <b style={{ color: v > 0 ? "#7fd6b0" : "#e8707a" }}>{v > 0 ? `+${v}` : v}</b>
+                </span>
+              ))}
+            </div>
+            <div className="ar-grid">
+              {st.u !== null ? <ArSpan name="range" n={n + 1} from={st.l} to={st.r} color="#5f98ee" /> : <ArSpan name="" n={n + 1} from={null} to={null} color="#5f98ee" />}
+              <ArRow name="diff" vals={st.diff} tone={i => st.u !== null ? (i === st.l ? "hit" : i === st.r + 1 ? "rose" : "dim") : i === st.i ? "copper" : st.diff[i] ? "idle" : "dim"}
+                cap={i => st.u !== null ? (i === st.l ? "start" : i === st.r + 1 ? "stop" : "") : ""} capColor={i => i === st.l ? "#7fd6b0" : "#e8707a"} />
+              <ArRow name="a" vals={st.a} tone={i => st.a[i] === "·" ? "empty" : i === st.i ? "hit" : "idle"} />
+            </div>
+          </>
+        )} />
+      );
+    }
+
+    // ── Kadane: extend the run or start fresh ──
+    function arKadaneSteps(nums) {
+      let best = nums[0], cur = nums[0], start = 0, bs = 0, be = 0;
+      const steps = [{ i: 0, cur, best, start, bs, be, line: [1], text: `best = cur = nums[0] = ${nums[0]}. cur is the best sum of a run that ends right here; best is the best seen anywhere.` }];
+      for (let i = 1; i < nums.length; i++) {
+        const x = nums[i], was = cur, ext = cur + x;
+        const fresh = x > ext;
+        cur = fresh ? x : ext;
+        if (fresh) start = i;
+        const better = cur > best;
+        if (better) { best = cur; bs = start; be = i; }
+        steps.push({ i, cur, best, start, bs, be, line: [3, 4], text:
+          `x = ${x}: extend gives ${was} + ${x} = ${ext}; start fresh gives ${x}. ${fresh ? `Starting fresh is bigger: the run so far was dragging the total down, so drop it.` : `Extending is at least as big, so keep the run.`} cur = ${cur}.${better ? ` New best: ${best}.` : ` best stays ${best}.`}` });
+      }
+      steps.push({ i: null, cur, best, start: null, bs, be, line: [5], text: `Done: the best subarray is nums[${bs}..${be}] with sum ${best}. One pass, two numbers of memory.` });
+      return steps;
+    }
+
+    function ArKadane({ S }) {
+      const nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4];
+      const steps = arKadaneSteps(nums);
+      return (
+        <ArStepper S={S} title={`Maximum subarray of [${nums.join(", ")}]`} steps={steps} code={AR_TEMPLATES.kadane} render={st => (
+          <>
+            <div className="ar-grid">
+              <ArRow name="nums" vals={nums} tone={i => i === st.i ? "now" : st.start !== null && i >= st.start && i < st.i ? "violet" : st.i === null && i >= st.bs && i <= st.be ? "hit" : "dim"}
+                cap={i => i === st.i ? "x" : ""} capColor={() => "#a8d0ff"} />
+              <ArSpan name="run" n={nums.length} from={st.start} to={st.i} color="#b49cf0" />
+              <ArSpan name="best" n={nums.length} from={st.bs} to={st.be} color="#7fd6b0" />
+            </div>
+            <div className="ar-chips">
+              <ArChip label="cur" value={st.cur} color="#b49cf0" />
+              <ArChip label="best" value={st.best} color="#7fd6b0" />
+            </div>
+          </>
+        )} />
+      );
+    }
+
+    // ── 2-D prefix sums: click two corners ──
+    const AR_MATRIX = [[3, 0, 1, 4, 2], [5, 6, 3, 2, 1], [1, 2, 0, 1, 5], [4, 1, 0, 1, 7]];
+    function arMatrixPrefix(M) {
+      const m = M.length, n = M[0].length;
+      const P = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+      for (let r = 0; r < m; r++) for (let c = 0; c < n; c++) P[r + 1][c + 1] = M[r][c] + P[r][c + 1] + P[r + 1][c] - P[r][c];
+      return P;
+    }
+
+    function ArMatrix({ S }) {
+      const M = AR_MATRIX, m = M.length, n = M[0].length, P = arMatrixPrefix(M);
+      const [a, setA] = useState([1, 1]);
+      const [b, setB] = useState([2, 3]);
+      const [next, setNext] = useState("a");
+      const r1 = Math.min(a[0], b[0]), r2 = Math.max(a[0], b[0]), c1 = Math.min(a[1], b[1]), c2 = Math.max(a[1], b[1]);
+      const pick = (r, c) => { if (next === "a") { setA([r, c]); setB([r, c]); setNext("b"); } else { setB([r, c]); setNext("a"); } };
+      let brute = 0; for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) brute += M[r][c];
+      const terms = { [`${r2 + 1},${c2 + 1}`]: "plus", [`${r1},${c2 + 1}`]: "minus", [`${r2 + 1},${c1}`]: "minus", [`${r1},${c1}`]: "plus" };
+      const sum = P[r2 + 1][c2 + 1] - P[r1][c2 + 1] - P[r2 + 1][c1] + P[r1][c1];
+      const cellStyle = (t) => ({ border: `2px ${t.dashed ? "dashed" : "solid"} ${t.b}`, background: t.bg, color: t.c });
+      return (
+        <div style={S.stepperCard}>
+          <div style={S.stepperTitle}>Try it: click two corners of a rectangle</div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "18px 32px", overflowX: "auto" }}>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "#9fb2bf", marginBottom: 6 }}>MATRIX</div>
+              <div className="ar-mx" style={{ gridTemplateColumns: `repeat(${n + 1}, auto)` }}>
+                <div className="ar-mxh" />
+                {M[0].map((_, c) => <div key={c} className="ar-mxh">{c}</div>)}
+                {M.map((row, r) => (
+                  <React.Fragment key={r}>
+                    <div className="ar-mxh">{r}</div>
+                    {row.map((v, c) => {
+                      const inside = r >= r1 && r <= r2 && c >= c1 && c <= c2;
+                      return <button key={c} type="button" aria-label={`row ${r}, column ${c}, value ${v}`} aria-pressed={inside} onClick={() => pick(r, c)} style={cellStyle(inside ? AR_TONES.now : AR_TONES.dim)}>{v}</button>;
+                    })}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "#9fb2bf", marginBottom: 6 }}>P (ONE EXTRA ROW AND COLUMN OF 0s)</div>
+              <div className="ar-mx" style={{ gridTemplateColumns: `repeat(${n + 2}, auto)` }}>
+                <div className="ar-mxh" />
+                {P[0].map((_, c) => <div key={c} className="ar-mxh">{c}</div>)}
+                {P.map((row, r) => (
+                  <React.Fragment key={r}>
+                    <div className="ar-mxh">{r}</div>
+                    {row.map((v, c) => {
+                      const t = terms[`${r},${c}`];
+                      return <div key={c} style={cellStyle(t === "plus" ? AR_TONES.hit : t === "minus" ? AR_TONES.copper : AR_TONES.dim)}>{v}</div>;
+                    })}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="ar-eq" aria-live="polite">
+            <span style={{ color: "#7fd6b0" }}>{P[r2 + 1][c2 + 1]}</span> − <span style={{ color: "#d08a43" }}>{P[r1][c2 + 1]}</span> − <span style={{ color: "#d08a43" }}>{P[r2 + 1][c1]}</span> + <span style={{ color: "#7fd6b0" }}>{P[r1][c1]}</span> = <span style={{ color: "#a8d0ff" }}>{sum}</span>
+            <div style={{ fontSize: 12, fontWeight: 400, color: "#9fb2bf" }}>rows {r1}–{r2}, columns {c1}–{c2}. Adding the {(r2 - r1 + 1) * (c2 - c1 + 1)} cells one by one also gives {brute}.</div>
+          </div>
+          <p style={{ ...S.stepperDesc, minHeight: 0 }}>
+            Green adds, copper subtracts. Each P cell is the total of the rectangle from the top-left corner to just before it. Take the big one, cut off the strip above and the strip to the left, then add back the corner you cut off twice. {next === "b" ? "Now click the opposite corner." : ""}
+          </p>
+        </div>
+      );
+    }
+
+    function ArWhich({ S }) {
+      const rows = [
+        ["Sum of many ranges, array never changes", "Prefix sums", "LC 303"],
+        ["Compare what's left of i with what's right of i", "Prefix + suffix (or total − left)", "LC 724"],
+        ["Combine everything except index i, no division", "Prefix and suffix products", "LC 238"],
+        ["Count subarrays with sum k (negatives allowed)", "Prefix sum + hash map", "LC 560"],
+        ["Many range updates, read the array once at the end", "Difference array", "LC 1109"],
+        ["Largest sum of any subarray", "Kadane's algorithm", "LC 53"],
+        ["Sum of many rectangles in a fixed grid", "2-D prefix sums", "LC 304"],
+      ];
+      return (
+        <div style={{ padding: "6px 0" }}>
+          <style>{`
+            .ar-which { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1.2fr) 70px; gap: 6px 16px; padding: 11px 20px; border-top: 1px solid #1f3540; font-size: 13px; line-height: 1.6; }
+            .ar-which:first-child { border-top: 0; }
+            @media (max-width: 640px) { .ar-which { grid-template-columns: minmax(0,1fr) auto; } .ar-which > :first-child { grid-column: 1 / -1; } .ar-which-head { display: none; } }
+          `}</style>
+          <div className="ar-which ar-which-head" style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", color: "#5f98ee" }}><div>THE QUESTION ASKS</div><div>REACH FOR</div><div>EXAMPLE</div></div>
+          {rows.map(([q, t, lc]) => (
+            <div className="ar-which" key={lc}><div style={{ color: "#dce6ee" }}>{q}</div><div style={{ color: "#a8d0ff", fontWeight: 700 }}>{t}</div><div style={{ color: "#9fb2bf" }}>{lc}</div></div>
+          ))}
+        </div>
+      );
+    }
+
+    function ArrayTechniques() {
+      const T = tcTheme();
+      const S = tcStyles(T);
+      const lc = (n, name) => <a href={`https://leetcode.com/problems/${name}/`} target="_blank" rel="noopener" style={{ color: "#a8d0ff" }}>LC {n}</a>;
+      const pad = { padding: "16px 20px 20px" };
+      return (
+        <div style={S.wrapper}>
+          <style>{AR_CSS}</style>
+          <div style={{ ...S.container, maxWidth: 1180 }}>
+            <div style={S.headerRow}>
+              <div>
+                <div style={S.tag}>ARRAYS &amp; HASHING · PREFIX SUMS</div>
+                <h1 style={S.h1}>Array Techniques</h1>
+                <p style={S.subtitle}>Prefix and suffix sums, and the tricks built on them: range sums, product except self, subarray counts, difference arrays, Kadane's and 2-D prefix sums. Python templates, each with a stepper.</p>
+              </div>
+            </div>
+
+            <div style={S.section}>
+              <TcSectionHead S={S}>The running-total idea</TcSectionHead>
+              <div style={S.card}>
+                <LlList S={S} items={[
+                  <>A <strong>prefix sum</strong> array stores running totals: <code style={S.code}>prefix[i]</code> is the sum of every number <em>before</em> index i.</>,
+                  <>You pay once, one pass over the array. After that, the sum of any stretch of the array is a single subtraction.</>,
+                  <>It has one more slot than <code style={S.code}>nums</code>, and <code style={S.code}>prefix[0] = 0</code>. Forgetting that slot is the usual off-by-one bug.</>,
+                ]} />
+                <div style={pad}><ArPrefixBuild S={S} /></div>
+              </div>
+            </div>
+
+            <div style={S.section}>
+              <TcSectionHead S={S}>Range sum in O(1)</TcSectionHead>
+              <div style={S.card}>
+                <LlList S={S} items={[
+                  <>Example: answer many "sum from l to r" questions on an array that doesn't change ({lc(303, "range-sum-query-immutable")}).</>,
+                  <>Sum of <code style={S.code}>nums[l..r]</code> = <code style={S.code}>prefix[r + 1] − prefix[l]</code>: everything up to r, minus everything before l.</>,
+                ]} />
+                <div style={pad}><LlCode title="PREFIX SUMS" code={AR_TEMPLATES.prefix} good /></div>
+                <div style={{ padding: "0 20px 20px" }}><ArRangeQuery S={S} /></div>
+                <p style={S.captionDivider}>
+                  The array must not change: one update would shift every later total. If it does change, use a Fenwick tree or a segment tree. Prefix sums also don't work for "max of a range": you can't subtract a max away.
+                </p>
+              </div>
+            </div>
+
+            <div style={S.section}>
+              <TcSectionHead S={S}>Suffix (postfix) sums</TcSectionHead>
+              <div style={S.card}>
+                <LlList S={S} items={[
+                  <>The mirror image: <code style={S.code}>suffix[i]</code> is the sum of <code style={S.code}>nums[i:]</code>, built right to left, with an extra 0 at the end.</>,
+                  <>Use both when a question compares the two sides of an index. Example: the pivot index, where the sum to the left equals the sum to the right ({lc(724, "find-pivot-index")}).</>,
+                  <>Often you don't need to store the suffix: it's <code style={S.code}>total − left − nums[i]</code>. That drops the extra space to O(1).</>,
+                ]} />
+                <div style={pad}><LlCode title="SUFFIX SUMS" code={AR_TEMPLATES.suffix} good /></div>
+                <div style={{ padding: "0 20px 4px" }}><ArPivot S={S} /></div>
+                <LlCompare plain={AR_TEMPLATES.pivot} sentinel={AR_TEMPLATES.pivotO1} plainTitle="TWO ARRAYS · O(n) EXTRA SPACE" sentinelTitle="RUNNING TOTAL · O(1) EXTRA SPACE" />
+              </div>
+            </div>
+
+            <div style={S.section}>
+              <TcSectionHead S={S}>Prefix × suffix: product except self</TcSectionHead>
+              <div style={S.card}>
+                <LlList S={S} items={[
+                  <>Example: <code style={S.code}>answer[i]</code> = the product of every number except <code style={S.code}>nums[i]</code>, without division ({lc(238, "product-of-array-except-self")}).</>,
+                  <>"Everything except i" = everything left of i × everything right of i. That's a prefix product times a suffix product.</>,
+                  <>The space-saving version stores the left products in <code style={S.code}>answer</code> on the way right, then multiplies in the right products on the way back.</>,
+                ]} />
+                <LlCompare plain={AR_TEMPLATES.productArrays} sentinel={AR_TEMPLATES.product} plainTitle="LEFT AND RIGHT ARRAYS" sentinelTitle="TWO PASSES · O(1) EXTRA SPACE" />
+                <div style={{ padding: "0 20px 20px" }}><ArProduct S={S} /></div>
+                <p style={S.captionDivider}>Why not divide the total product by nums[i]? A single 0 in the array breaks it, and the problem forbids division anyway.</p>
+              </div>
+            </div>
+
+            <div style={S.section}>
+              <TcSectionHead S={S}>Prefix sum + hash map</TcSectionHead>
+              <div style={S.card}>
+                <LlList S={S} items={[
+                  <>Example: count the subarrays that sum to k ({lc(560, "subarray-sum-equals-k")}). Numbers can be negative, so a sliding window won't work.</>,
+                  <>A subarray ending at i sums to k when <code style={S.code}>total_now − total_earlier = k</code>, which is the same as <code style={S.code}>total_earlier = total_now − k</code>.</>,
+                  <>So keep a map of every running total seen so far and how often. At each step, look up <code style={S.code}>total − k</code>.</>,
+                ]} />
+                <div style={pad}><LlCode title="PREFIX SUM + HASH MAP" code={AR_TEMPLATES.subarraySum} good /></div>
+                <div style={{ padding: "0 20px 20px" }}><ArSubarray S={S} /></div>
+                <p style={S.captionDivider}>
+                  The same idea solves {lc(523, "continuous-subarray-sum")} (store totals mod k), {lc(525, "contiguous-array")} (count 0s as −1, look for equal totals) and {lc(974, "subarray-sums-divisible-by-k")}.
+                </p>
+              </div>
+            </div>
+
+            <div style={S.section}>
+              <TcSectionHead S={S}>Difference array</TcSectionHead>
+              <div style={S.card}>
+                <LlList S={S} items={[
+                  <>The reverse of a prefix sum. Example: apply many "add v to every index from l to r" updates, then read the result once ({lc(1109, "corporate-flight-bookings")}, {lc(1094, "car-pooling")}).</>,
+                  <>Instead of touching every index in the range, write <code style={S.code}>+v</code> where it starts and <code style={S.code}>−v</code> just after it ends.</>,
+                  <>A prefix sum over those marks carries each <code style={S.code}>+v</code> forward until its <code style={S.code}>−v</code> cancels it.</>,
+                ]} />
+                <div style={pad}><LlCode title="DIFFERENCE ARRAY" code={AR_TEMPLATES.rangeAdd} good /></div>
+                <div style={{ padding: "0 20px 20px" }}><ArDiff S={S} /></div>
+              </div>
+            </div>
+
+            <div style={S.section}>
+              <TcSectionHead S={S}>Kadane's algorithm</TcSectionHead>
+              <div style={S.card}>
+                <LlList S={S} items={[
+                  <>Example: the largest sum of any non-empty subarray ({lc(53, "maximum-subarray")}).</>,
+                  <>Walk left to right keeping <code style={S.code}>cur</code>, the best sum of a run that ends at the current index. At each number, either extend the run or start a new one there, whichever is bigger.</>,
+                  <>A run whose total has gone negative can only hurt what comes next, so Kadane's drops it. It's a prefix-sum idea: the best subarray ending at i is total(i) minus the smallest total before it.</>,
+                ]} />
+                <div style={pad}><LlCode title="KADANE'S ALGORITHM" code={AR_TEMPLATES.kadane} good /></div>
+                <div style={{ padding: "0 20px 20px" }}><ArKadane S={S} /></div>
+                <p style={S.captionDivider}>Start <code style={S.code}>best</code> at <code style={S.code}>nums[0]</code>, not 0: if every number is negative, the answer is the largest one, not 0. For products ({lc(152, "maximum-product-subarray")}) keep both the max and the min, since a negative can flip one into the other.</p>
+              </div>
+            </div>
+
+            <div style={S.section}>
+              <TcSectionHead S={S}>2-D prefix sums</TcSectionHead>
+              <div style={S.card}>
+                <LlList S={S} items={[
+                  <>The same trick on a grid: sum any rectangle in O(1) after an O(m·n) build ({lc(304, "range-sum-query-2d-immutable")}).</>,
+                  <><code style={S.code}>P[r][c]</code> is the sum of the rectangle from <code style={S.code}>(0, 0)</code> to <code style={S.code}>(r − 1, c − 1)</code>. Like the 1-D version, P has an extra row and column of zeros.</>,
+                ]} />
+                <div style={pad}><LlCode title="2-D PREFIX SUMS" code={AR_TEMPLATES.matrix} good /></div>
+                <div style={{ padding: "0 20px 20px" }}><ArMatrix S={S} /></div>
+              </div>
+            </div>
+
+            <CxArComplexity S={S} />
+
+            <div style={S.section}>
+              <TcSectionHead S={S}>Which tool when</TcSectionHead>
+              <div style={S.card}>
+                <ArWhich S={S} />
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────────
     // TIME & SPACE COMPLEXITY — one interactive section per lesson
     // Step counts in every visual come from running the algorithm, not from a formula alone.
     // ─────────────────────────────────────────────────────────────────────────────
@@ -5469,6 +6202,204 @@ function CxBitComplexity({ S }) {
                 <CxLlChart n={n} />
                 <p style={{ ...note, margin: "14px 0 0", color: "#dce6ee" }}>
                   A <code style={code}>tail</code> pointer doesn't rescue the singly list: it finds the last node, not the one before it. That is why an LRU cache uses a <strong>doubly</strong> linked list. The hash map hands you a node anywhere in the list, and <code style={code}>node.prev</code> lets you unlink it in O(1).
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ── Array Techniques: time & space complexity ───────────────────────────────
+    // n = array length, q = queries, u = updates. Extra space leaves out the output array.
+    const CX_AR_ROWS = [
+      { op: "build prefix / suffix sums", sub: "one pass", time: "O(n)", cases: "best = average = worst", space: "O(n)",
+        why: "Each slot is the slot before it plus one number: n additions, and an array of n + 1 totals." },
+      { op: "range sum, after the build", sub: "LC 303 · prefix[r + 1] − prefix[l]", time: "O(1)", cases: "per query · adding up the range is O(n) worst", space: "O(1)",
+        why: "Two reads and a subtraction, whatever the range's length. q queries cost O(n + q) in all, against O(n·q) adding each range up." },
+      { op: "pivot index", sub: "LC 724", time: "O(n)", cases: "worst · best O(1) if index 0 balances", space: "O(1) with total − left · O(n) with two arrays",
+        why: "One pass to get the total, one pass comparing sides. The running-total version keeps two numbers instead of two arrays." },
+      { op: "product except self", sub: "LC 238", time: "O(n)", cases: "best = average = worst", space: "O(1) extra · O(n) with left/right arrays",
+        why: "Two passes, one multiply each per index. The answer array is the output, so it isn't counted as extra." },
+      { op: "subarray sum equals k", sub: "LC 560 · prefix sum + hash map", time: "O(n)", cases: "average · trying every subarray is O(n²)", space: "O(n)",
+        why: "One pass; each step is one map lookup and one map write, O(1) on average. The map can hold up to n + 1 different totals." },
+      { op: "range updates with a difference array", sub: "LC 1109 · u updates, then one read", time: "O(n + u)", cases: "best = average = worst", space: "O(n)",
+        why: "Each update is 2 writes, whatever its length; the rebuild is one pass. Writing every index of every range would be O(n·u) worst." },
+      { op: "Kadane's algorithm", sub: "LC 53", time: "O(n)", cases: "best = average = worst", space: "O(1)",
+        why: "One pass, and at each number one max to extend or restart, one max to update best. Only cur and best are kept." },
+      { op: "2-D prefix sums", sub: "LC 304 · m × n grid", time: "O(m·n) build, O(1) query", cases: "best = average = worst", space: "O(m·n)",
+        why: "Each P cell is built from three neighbours already computed. A query reads four cells." },
+    ];
+
+    // A small seeded random, so the same n, q, u always give the same inputs.
+    function cxArRand(seed) { let t = seed >>> 0; return () => { t += 0x6D2B79F5; let x = t; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+    function cxArArray(n, seed) { const R = cxArRand(seed); return Array.from({ length: n }, () => Math.floor(R() * 11) - 5); }
+
+    // Each run does the real work and counts its basic steps; it also returns its answers so the two ways can be compared.
+    const CX_AR_RACES = {
+      range: {
+        label: "q range sums", slow: "add up each range", fast: "prefix sums", unit: "additions + subtractions",
+        slowF: "≈ q·n/3 (each range averages about n/3 long)", fastF: "n + q",
+        run(n, m) {
+          const a = cxArArray(n, 11), R = cxArRand(23), qs = [];
+          for (let k = 0; k < m; k++) { const x = Math.floor(R() * n), y = Math.floor(R() * n); qs.push([Math.min(x, y), Math.max(x, y)]); }
+          let slow = 0; const sa = qs.map(([l, r]) => { let s = 0; for (let i = l; i <= r; i++) { s += a[i]; slow++; } return s; });
+          let fast = 0; const P = [0]; for (let i = 0; i < n; i++) { P[i + 1] = P[i] + a[i]; fast++; }
+          const fa = qs.map(([l, r]) => { fast++; return P[r + 1] - P[l]; });
+          return { slow, fast, same: sa.every((v, i) => v === fa[i]) };
+        },
+      },
+      subarray: {
+        label: "subarrays summing to k", slow: "try every subarray", fast: "prefix sum + hash map", unit: "loop steps",
+        slowF: "n(n + 1)/2", fastF: "n",
+        run(n) {
+          const a = cxArArray(n, 37), k = 3;
+          let slow = 0, sc = 0;
+          for (let l = 0; l < n; l++) { let s = 0; for (let r = l; r < n; r++) { s += a[r]; slow++; if (s === k) sc++; } }
+          let fast = 0, fc = 0, total = 0; const seen = new Map([[0, 1]]);
+          for (const x of a) { fast++; total += x; fc += seen.get(total - k) || 0; seen.set(total, (seen.get(total) || 0) + 1); }
+          return { slow, fast, same: sc === fc, extra: seen.size };
+        },
+      },
+      updates: {
+        label: "u range updates", slow: "write every index", fast: "difference array", unit: "array writes",
+        slowF: "sum of range lengths ≈ u·n/3", fastF: "2u + n",
+        run(n, m) {
+          const R = cxArRand(51), ups = [];
+          for (let k = 0; k < m; k++) { const x = Math.floor(R() * n), y = Math.floor(R() * n); ups.push([Math.min(x, y), Math.max(x, y), Math.floor(R() * 9) - 4]); }
+          let slow = 0; const s = Array(n).fill(0);
+          for (const [l, r, v] of ups) for (let i = l; i <= r; i++) { s[i] += v; slow++; }
+          let fast = 0; const d = Array(n + 1).fill(0);
+          for (const [l, r, v] of ups) { d[l] += v; d[r + 1] -= v; fast += 2; }
+          const f = Array(n); let run = 0; for (let i = 0; i < n; i++) { run += d[i]; f[i] = run; fast++; }
+          return { slow, fast, same: s.every((v, i) => v === f[i]) };
+        },
+      },
+    };
+
+    const CX_AR_NS = [8, 16, 32, 64, 128, 256, 512, 1000, 2000, 5000];
+
+    function CxArComplexity({ S }) {
+      const [race, setRace] = useState("range");
+      const [ni, setNi] = useState(4);
+      const [m, setM] = useState(100);
+      const n = CX_AR_NS[ni];
+      const R = CX_AR_RACES[race];
+      const res = React.useMemo(() => R.run(n, m), [race, n, m]);
+      const growth = React.useMemo(() => CX_AR_NS.map(nn => ({ n: nn, ...R.run(nn, m) })), [race, m]);
+      const max = Math.max(res.slow, res.fast, 1);
+      const panel = { background: "#0a1519", border: "1px solid #1f3540", borderRadius: 10, padding: "14px 16px", minWidth: 0 };
+      const note = { fontSize: 12.5, lineHeight: 1.7, color: "#9fb2bf", margin: "0 0 12px" };
+      const bar = (label, value, color, f) => (
+        <div className="cxAr-bar">
+          <div style={{ fontSize: 12.5, color: "#dce6ee" }}>{label}<div style={{ fontSize: 11, color: "#9fb2bf" }}>{f}</div></div>
+          <div style={{ background: "#0f1c22", border: "1px solid #1f3540", borderRadius: 6, height: 18, overflow: "hidden" }}>
+            <div style={{ width: `${Math.max(0.6, value / max * 100)}%`, height: "100%", background: color, transition: "width .3s" }} />
+          </div>
+          <div style={{ fontSize: 13.5, fontWeight: 800, color, textAlign: "right" }}>{value.toLocaleString()}</div>
+        </div>
+      );
+      const ratio = res.fast ? res.slow / res.fast : 0;
+      return (
+        <div style={S.section}>
+          <style>{`
+            .cxAr-row { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,2.4fr); gap: 6px 16px; padding: 12px 16px; border-top: 1px solid #1f3540; }
+            .cxAr-row:first-child { border-top: 0; }
+            .cxAr-key { display: none; }
+            .cxAr-bar { display: grid; grid-template-columns: 190px minmax(0,1fr) 90px; gap: 12px; align-items: center; }
+            .cxAr-bar + .cxAr-bar { margin-top: 10px; }
+            .cxAr-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+            .cxAr-tbl th, .cxAr-tbl td { padding: 5px 8px; text-align: right; border-top: 1px solid #1f3540; white-space: nowrap; }
+            .cxAr-tbl th { color: #5f98ee; font-weight: 700; letter-spacing: .06em; font-size: 10.5px; border-top: 0; }
+            @media (max-width: 720px) {
+              .cxAr-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+              .cxAr-head { display: none; }
+              .cxAr-head + .cxAr-row { border-top: 0; }
+              .cxAr-op, .cxAr-why { grid-column: 1 / -1; }
+              .cxAr-key { display: block; font-size: 10.5px; color: #7d93a3; }
+              .cxAr-bar { grid-template-columns: minmax(0,1fr) auto; }
+              .cxAr-bar > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+            }
+            @media (prefers-reduced-motion: reduce) { .cxAr-bar * { transition: none !important; } }
+          `}</style>
+          <TcSectionHead S={S}>Time &amp; space complexity</TcSectionHead>
+          <div style={S.card}>
+            <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 14 }}>
+              <div role="table" aria-label="Time and extra space per technique" style={{ ...panel, padding: 0 }}>
+                <div role="row" className="cxAr-row cxAr-head" style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", color: "#5f98ee" }}>
+                  {["TECHNIQUE", "TIME", "EXTRA SPACE", "WHY"].map(h => <div role="columnheader" key={h}>{h}</div>)}
+                </div>
+                {CX_AR_ROWS.map(r => (
+                  <div role="row" className="cxAr-row" key={r.op}>
+                    <div role="cell" className="cxAr-op">
+                      <div style={{ fontSize: 12.5, fontWeight: 700, color: "#dce6ee" }}>{r.op}</div>
+                      <div style={{ fontSize: 11, color: "#9fb2bf", marginTop: 2 }}>{r.sub}</div>
+                    </div>
+                    <div role="cell">
+                      <span className="cxAr-key">time</span>
+                      <div style={{ fontSize: 14, fontWeight: 800, color: "#a8d0ff" }}>{r.time}</div>
+                      <div style={{ fontSize: 11, color: "#9fb2bf", marginTop: 2 }}>{r.cases}</div>
+                    </div>
+                    <div role="cell">
+                      <span className="cxAr-key">extra space</span>
+                      <div style={{ fontSize: 13, fontWeight: 800, color: "#b49cf0" }}>{r.space}</div>
+                    </div>
+                    <div role="cell" className="cxAr-why" style={{ fontSize: 12.5, lineHeight: 1.65, color: "#dce6ee" }}>{r.why}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ border: "1px dashed #7fd6b0", background: "#11261f", borderRadius: 10, padding: "12px 16px", fontSize: 13, lineHeight: 1.7, color: "#dce6ee" }}>
+                <strong style={{ color: "#7fd6b0" }}>The pattern: pay O(n) once, then every question is cheap.</strong> Each technique here spends one pass (and usually O(n) memory) building totals, so that later work stops depending on how long a range is.
+              </div>
+
+              <div style={panel}>
+                <div style={{ fontSize: 12.5, fontWeight: 800, color: "#f2f6fa", marginBottom: 4 }}>Count the work: the slow way against the technique</div>
+                <p style={note}>Both ways really run in your browser on the same random array, and every step is counted. Their answers are compared too.</p>
+                <div className="ar-pick" role="group" aria-label="Which problem" style={{ marginBottom: 12 }}>
+                  {Object.entries(CX_AR_RACES).map(([key, r]) => (
+                    <button type="button" key={key} aria-pressed={race === key} onClick={() => setRace(key)} style={{
+                      border: `1px solid ${race === key ? "#5f98ee" : "#1f3540"}`, background: race === key ? "#13243a" : "transparent", color: race === key ? "#a8d0ff" : "#9fb2bf",
+                    }}>{r.label}</button>
+                  ))}
+                </div>
+                <div className="ar-range" style={{ marginBottom: 14 }}>
+                  <label style={{ display: "contents" }}><span>n = <strong style={{ color: "#a8d0ff" }}>{n.toLocaleString()}</strong></span>
+                    <input type="range" min="0" max={CX_AR_NS.length - 1} value={ni} aria-label="array length n" onChange={e => setNi(Number(e.target.value))} /></label>
+                  {race !== "subarray" && (
+                    <label style={{ display: "contents" }}><span>{race === "range" ? "q" : "u"} = <strong style={{ color: "#a8d0ff" }}>{m}</strong></span>
+                      <input type="range" min="1" max="1000" value={m} aria-label={race === "range" ? "number of queries q" : "number of updates u"} onChange={e => setM(Number(e.target.value))} /></label>
+                  )}
+                </div>
+                <div aria-live="polite">
+                  {bar(R.slow, res.slow, "#d08a43", R.slowF)}
+                  {bar(R.fast, res.fast, "#7fd6b0", R.fastF)}
+                </div>
+                <div className="ar-chips" style={{ marginTop: 14 }}>
+                  <ArChip label="counting" value={R.unit} color="#dce6ee" />
+                  <ArChip label="the technique did" value={ratio >= 1 ? `${ratio.toFixed(1)}× less work` : `${(1 / ratio).toFixed(1)}× more work`} color={ratio >= 1 ? "#7fd6b0" : "#d08a43"} />
+                  <ArChip label="same answers" value={res.same ? "yes" : "NO"} color={res.same ? "#7fd6b0" : "#e8707a"} />
+                  {race === "subarray" && <ArChip label="map entries (the O(n) space)" value={res.extra} color="#b49cf0" />}
+                </div>
+                {ratio < 1 && <p style={{ ...note, margin: "12px 0 0" }}>With very few {race === "range" ? "queries" : "updates"}, the one-time O(n) build costs more than it saves. The technique pays off once there are many.</p>}
+                <div style={{ overflowX: "auto", marginTop: 14 }}>
+                  <table className="cxAr-tbl" aria-label="Steps as n grows">
+                    <thead><tr><th style={{ textAlign: "left" }}>n</th><th>{R.slow.toUpperCase()}</th><th>{R.fast.toUpperCase()}</th></tr></thead>
+                    <tbody>
+                      {growth.map(g => (
+                        <tr key={g.n} style={g.n === n ? { background: "#13243a" } : {}}>
+                          <td style={{ textAlign: "left", color: "#dce6ee" }}>{g.n.toLocaleString()}</td>
+                          <td style={{ color: "#d08a43" }}>{g.slow.toLocaleString()}</td>
+                          <td style={{ color: "#7fd6b0" }}>{g.fast.toLocaleString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p style={{ ...note, margin: "12px 0 0" }}>
+                  {race === "subarray"
+                    ? <>Double n and the slow column roughly quadruples (n²); the fast column only doubles (n).</>
+                    : <>Double n and both columns roughly double, but the slow one is multiplied by {race === "range" ? "q" : "u"}: the technique turns n × {race === "range" ? "q" : "u"} into n + {race === "range" ? "q" : "2u"}.</>}
                 </p>
               </div>
             </div>
